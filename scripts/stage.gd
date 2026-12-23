@@ -699,7 +699,10 @@ func explode(at: Vector2, radius: float, damage: int, source: Node2D, hurts_enem
 			continue
 		var d := (target.position - at).abs()
 		if d.x <= radius + target.body_size.x / 2.0 and d.y <= radius * 0.5:
-			target.take_hit(damage, true, source)
+			var dmg := damage
+			if source is Breakable and target is Player:
+				dmg = ceili(damage * Breakable.BARREL_HERO_FACTOR)
+			target.take_hit(dmg, true, source)
 	shake(4.0)
 	Sound.play("stomp" if look == "pedra" else "slash" if look == "lamina" else "hit_heavy", -2.0)
 	fx({"pedra": "stomp", "lamina": "special_metal"}.get(look, "special_fogo"), at, 0.0)

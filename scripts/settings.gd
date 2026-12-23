@@ -1,5 +1,6 @@
 extends Node
-## Opções do jogador (autoload "Settings"): volume da música, volume dos efeitos e tela cheia.
+## Opções do jogador (autoload "Settings"): volume da música, volume dos efeitos, tela cheia
+## e as dicas do treino rápido (ligadas ou não, e quais já apareceram).
 ## Ficam salvas em user://opcoes.cfg. Os volumes vão de 0 a 10 e controlam os barramentos de
 ## áudio "Music" e "SFX", criados aqui mesmo (o SoundBank toca em cada um deles).
 
@@ -11,6 +12,9 @@ const SFX_BUS := &"SFX"
 var music_volume := 8
 var sfx_volume := 8
 var fullscreen := false
+## Dicas do treino rápido (Tips). As já vistas não voltam até religar a opção.
+var tips_enabled := true
+var tips_seen: PackedStringArray = []
 ## Música mais baixa enquanto o jogo está pausado.
 var ducked := false
 const DUCK_DB := -10.0
@@ -46,6 +50,24 @@ func set_fullscreen(on: bool) -> void:
 	save()
 
 
+## Ligar as dicas de novo faz todas aparecerem outra vez.
+func set_tips(on: bool) -> void:
+	tips_enabled = on
+	if on:
+		tips_seen = PackedStringArray()
+	save()
+
+
+func tip_seen(id: String) -> bool:
+	return tips_seen.has(id)
+
+
+func mark_tip_seen(id: String) -> void:
+	if not tips_seen.has(id):
+		tips_seen.append(id)
+		save()
+
+
 ## A tela cheia só existe no PC; no celular e na web a opção some do menu.
 func can_fullscreen() -> bool:
 	return OS.has_feature("pc") and not OS.has_feature("web")
@@ -71,6 +93,8 @@ func save() -> void:
 	cfg.set_value("audio", "musica", music_volume)
 	cfg.set_value("audio", "efeitos", sfx_volume)
 	cfg.set_value("tela", "cheia", fullscreen)
+	cfg.set_value("dicas", "ligadas", tips_enabled)
+	cfg.set_value("dicas", "vistas", tips_seen)
 	cfg.save(PATH)
 
 
@@ -81,6 +105,8 @@ func _load() -> void:
 	music_volume = clampi(int(cfg.get_value("audio", "musica", music_volume)), 0, STEPS)
 	sfx_volume = clampi(int(cfg.get_value("audio", "efeitos", sfx_volume)), 0, STEPS)
 	fullscreen = bool(cfg.get_value("tela", "cheia", fullscreen))
+	tips_enabled = bool(cfg.get_value("dicas", "ligadas", tips_enabled))
+	tips_seen = PackedStringArray(cfg.get_value("dicas", "vistas", tips_seen))
 
 
 ## 0 a 10 vira decibéis numa curva que soa linear ao ouvido; 0 desliga o barramento.

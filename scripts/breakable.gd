@@ -12,6 +12,8 @@ const CRATE_HITS := 2
 const FUSE_FRAMES := 45
 const BARREL_RADIUS := 36.0
 const BARREL_DAMAGE := 20
+## O herói que acendeu o barril leva só esta fração do dano (os inimigos levam tudo).
+const BARREL_HERO_FACTOR := 0.5
 const WOBBLE_FRAMES := 10
 
 ## "lixeira", "caixa" ou "barril".
