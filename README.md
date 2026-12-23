@@ -14,7 +14,9 @@ O projeto já tem a **fase 1 jogável do começo ao fim** (Bairro do Porto, com 
 
 ## Controles
 
-A tela de título tem um menu (Jogar, Co-op online, Opções, Controles, Créditos e Sair): setas escolhem, J ou Enter confirmam, K volta. Na seleção de personagem, setas escolhem, J confirma e K volta. Em **Opções** dá para mudar o volume da música e dos efeitos (0 a 10) e ligar a tela cheia no PC; as escolhas ficam salvas.
+A tela de título tem um menu (Jogar, Co-op online, Opções, Controles, Créditos e Sair): setas escolhem, J ou Enter confirmam, K volta. Na seleção de personagem, setas escolhem, J confirma e K volta. Em **Opções** dá para mudar o volume da música e dos efeitos (0 a 10), ligar a tela cheia no PC e ligar ou desligar as **dicas**; as escolhas ficam salvas.
+
+**Treino rápido.** No jogo solo, uma caixa "DICA" aparece na primeira vez que algo acontece: começo da luta (combo), primeiro "!" perto do herói (esquiva), medidor na marca (especial), primeiro inimigo com elemento, primeiro agarrão, primeiro bloqueio de escudo e primeiro círculo de bomba. Cada dica sai uma vez só; desligar e ligar de novo em Opções faz todas voltarem (`scripts/ui/tips.gd`).
 
 | Ação | Teclado | Gamepad |
 |---|---|---|
@@ -93,7 +95,7 @@ Todos usam os mesmos comandos; o que muda é a arte, a cor do elemento (medidor 
 - Combo inimigo: o Brigão emenda 2 socos quando o primeiro acerta (o segundo tem antecipação curta).
 - Itens que caem: Capanga às vezes solta maçã, Brigão moedas, Brutamontes frango, Piromante orbe, Escudeiro maçã.
 - Chefe Ferrugem (300), três fases:
-  - Fase 1: soco de pedra (20, derruba), pisada que manda um abalo pela faixa dele (15; pule ou mude de faixa) e, de longe, arremesso de pedra em arco no ponto onde o jogador está (14, derruba; saia do círculo).
+  - Fase 1: soco de pedra (16, derruba, 24 quadros de aviso), pisada que manda um abalo pela faixa dele (15; pule ou mude de faixa) e, de longe, arremesso de pedra em arco no ponto onde o jogador está (14, derruba; saia do círculo).
   - Fase 2 (50%): a armadura quebra e ele acelera; os golpes saem mesmo apanhando na antecipação. Ganha o salto: pula no jogador, marca o ponto de queda e cai com área (18, derruba) e dois abalos. No ar não pode ser atingido.
   - Fase 3 (25%, "FÚRIA!"): mais rápido, chama um Capanga e um Brigão e emenda a pisada logo depois do soco.
 
@@ -149,7 +151,7 @@ e "Windows" (um `.exe` só, com co-op online). Veja `COMO-PUBLICAR-NO-ITCH.md`.
 - 12 ondas em 6 travas, terminando no chefe. Cada seção apresenta um inimigo novo sozinho antes de misturá-lo, e a comida vem depois dos encontros mais duros.
 - Ritmo das ondas: os 2 primeiros inimigos entram juntos e o resto em fila (um a cada 28 quadros, alternando os lados). Travas com `overlap` soltam a próxima onda quando sobra 1 inimigo, sem tela vazia no meio. O último inimigo da trava se enfurece (mais rápido, ataca sem esperar vaga) para a luta não morrer num inimigo que só rodeia.
 - Emboscadas no meio do scroll (sem travar a câmera): uma Faca na Rua do cais, Fundeiro e Capanga no Armazém.
-- Objetos: lixeira (1 golpe), caixa (2 golpes, balança no primeiro) e barril explosivo: o golpe acende o pavio, ele pisca por 0,75 s e explode (20, derruba) em todo mundo por perto, jogador incluído; a explosão acende outros barris. Soltam maçã (+20 de vida), frango (+50), moedas (+1.000 pontos) ou orbe elemental (+50 de medidor).
+- Objetos: lixeira (1 golpe), caixa (2 golpes, balança no primeiro) e barril explosivo: o golpe acende o pavio, ele pisca por 0,75 s e explode (20, derruba) em todo mundo por perto, jogador incluído (o herói leva só metade, 10); a explosão acende outros barris. Soltam maçã (+20 de vida), frango (+50), moedas (+1.000 pontos) ou orbe elemental (+50 de medidor).
 - Tela de título com menu e opções de volume, menu de pausa (continuar, recomeçar a seção, opções, menu principal; a música abaixa enquanto pausado), fim de jogo com menu (continuar do início da seção, com os pontos zerados, ou voltar ao título) e tela de vitória.
 - **Tela de vitória:** "FASE CONCLUÍDA!" cai letra por letra, a fanfarra toca e sobe um painel com o herói, tempo, inimigos derrotados, maior combo e quedas; os bônus de vida e de tempo e o total são contados com som, e no fim a nota da fase (D a S) é carimbada. J pula a contagem. Depois: jogar de novo, escolher outro herói ou menu principal. A nota soma até 3 pontos pelo tempo (menos de 4, 6 ou 8 min), 3 por cair pouco (0, até 2, até 4 quedas) e 3 pelo maior combo (30, 15 ou 8 golpes): S com 8 ou mais, A com 6, B com 4, C com 2. Fica em `Stage.stage_rank`.
 - Três vidas, vida extra a cada 20.000 pontos.

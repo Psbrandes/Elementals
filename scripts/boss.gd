@@ -35,7 +35,8 @@ const LEAP_RADIUS := 30.0
 const FURY_COLOR := Color("ff5a3a")
 const GLOW_COLOR := Color("ffcc33")
 
-const STONE_PUNCH := {"name": "soco_de_pedra", "startup": 20, "active": 4, "recovery": 26,
+## Antecipação de 24 quadros: dá tempo de ver o "!" e esquivar com reação de gente.
+const STONE_PUNCH := {"name": "soco_de_pedra", "startup": 24, "active": 4, "recovery": 26,
 	"damage": 16, "knockdown": true, "near": 0.0, "far": PUNCH_REACH, "y_lo": 30.0, "y_hi": 70.0,
 	"telegraph": true}
 const STOMP := {"name": "pisada", "startup": 20, "active": 1, "recovery": 30, "damage": 0,

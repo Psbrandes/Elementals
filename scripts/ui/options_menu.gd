@@ -1,6 +1,6 @@
 class_name OptionsMenu
 extends RefCounted
-## Submenu de opções usado no título e na pausa: volume da música, dos efeitos e tela cheia.
+## Submenu de opções usado no título e na pausa: volume da música, dos efeitos, tela cheia e dicas.
 ## Os valores ficam no autoload Settings, que salva sozinho.
 
 var list: MenuList
@@ -13,6 +13,7 @@ func _init() -> void:
 	]
 	if _settings() and _settings().can_fullscreen():
 		items.append({"id": "tela", "label": "Tela cheia", "slider": true})
+	items.append({"id": "dicas", "label": "Dicas", "slider": true})
 	items.append({"id": "voltar", "label": "Voltar"})
 	list = MenuList.new(items)
 	_refresh()
@@ -48,6 +49,8 @@ func handle(event: InputEvent) -> bool:
 				Sound.ui("hit", -6.0)
 			"tela":
 				settings.set_fullscreen(not settings.fullscreen)
+			"dicas":
+				settings.set_tips(not settings.tips_enabled)
 	_refresh()
 	return false
 
@@ -66,6 +69,7 @@ func _refresh() -> void:
 	list.set_value("musica", _bar(settings.music_volume))
 	list.set_value("efeitos", _bar(settings.sfx_volume))
 	list.set_value("tela", "SIM" if settings.fullscreen else "NÃO")
+	list.set_value("dicas", "SIM" if settings.tips_enabled else "NÃO")
 
 
 func _bar(value: int) -> String:

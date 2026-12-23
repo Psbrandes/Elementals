@@ -71,6 +71,8 @@ var _options: OptionsMenu
 var _over_menu := MenuList.new([{"id": "continuar", "label": "Continuar desta seção"},
 	{"id": "titulo", "label": "Menu principal"}])
 var _over_frames := 0
+## Treino rápido: dicas de primeira vez (só fora do online).
+var _tips: Tips
 var _victory_menu := MenuList.new(([{"id": "proxima", "label": "Próxima fase"}] if Fases.has_next() else []) + [{"id": "denovo", "label": "Jogar de novo"},
 	{"id": "heroi", "label": "Escolher outro herói"}, {"id": "titulo", "label": "Menu principal"}])
 ## Quadros desde a vitória (-1 enquanto a fase não acabou).
@@ -88,6 +90,8 @@ func _ready() -> void:
 	stage.player.combo_ended.connect(_on_combo_ended)
 	stage.player.combo_event.connect(_on_combo_event)
 	stage.player.move_used.connect(_on_move_used)
+	if not _online():
+		_tips = Tips.new(stage)
 	stage.boss_appeared.connect(func(boss: Boss) -> void:
 		_show_banner(boss.data.boss_title if boss.data.boss_title != "" else "FERRUGEM, O TENENTE DE TERRA"))
 
@@ -108,6 +112,8 @@ func _process(_delta: float) -> void:
 			event[1] -= 1
 		_combo_events = _combo_events.filter(func(event: Array) -> bool: return event[1] > 0)
 		_move_frames = maxi(_move_frames - 1, 0)
+		if _tips and not stage.cleared and not stage.is_game_over():
+			_tips.update()
 	queue_redraw()
 
 
@@ -328,7 +334,9 @@ func _draw() -> void:
 		_bar(bar, float(boss.hp) / boss.max_hp, HP_LOW_COLOR if boss.phase == 1 else METER_COLOR)
 		draw_line(Vector2(mark_x, bar.position.y - 1.0), Vector2(mark_x, bar.end.y + 1.0), Color.WHITE)
 
-	if _frame < HINT_FRAMES and not is_instance_valid(boss) and not stage.cleared and not stage.is_game_over() and not get_tree().paused:
+	if _tips != null and _tips.active() and not stage.cleared and not stage.is_game_over() and not get_tree().paused:
+		_tips.draw(self, size, METER_COLOR)
+	elif _frame < HINT_FRAMES and not is_instance_valid(boss) and not stage.cleared and not stage.is_game_over() and not get_tree().paused:
 		_text(HINTS[(_frame / 240) % HINTS.size()], Vector2(6, size.y - 4), Color(1, 1, 1, 0.55), HINT_SIZE)
 
 	var center := size / 2.0

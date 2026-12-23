@@ -3,12 +3,16 @@ extends SceneTree
 ## (combo com lançador, pulo cancelado e combo aéreo, esquiva no aviso "!",
 ## golpe de virada, especial 2 e especial). Mostra mortes, vida perdida e tempo.
 ##   godot --headless --path . --fixed-fps 60 --script res://tests/balanco.gd -- [herói] [habil|basico]
-## Opções: "sem_esquiva"; "reacao=N" (quadros até reagir ao "!", 0 = reflexo
-## perfeito; um jogador atento fica em 12 a 18); "vidas" (para no fim de jogo com
+## Opções: "sem_esquiva"; "reacao=N" (quadros até reagir ao "!" e aos círculos
+## no chão; padrão 15, que é um jogador atento; 0 = reflexo perfeito); "vidas" (para no fim de jogo com
 ## as vidas normais em vez de 99); "trechos" (mostra tempo e dano de cada trava);
 ## "dif=facil|normal|dificil" (nível de dificuldade).
 
 const MAIN := preload("res://scenes/main.tscn")
+## Quadros até o robô reagir a um aviso. 15 é um jogador atento; antes de
+## 23/12/2026 o padrão era 0 (reflexo perfeito), que deixava o jogo fácil demais
+## nas medições.
+const REACTION_DEFAULT := 15
 
 
 func _initialize() -> void:
@@ -24,7 +28,7 @@ func _run() -> void:
 	var use_dodge := skilled and not args.has("sem_esquiva")
 	# "seg=N": joga só N segundos (para gravar vídeo).
 	var limit := 60 * 60 * 10
-	var reaction := 0
+	var reaction := REACTION_DEFAULT
 	for a: String in args:
 		if a.begins_with("seg="):
 			limit = int(a.substr(4)) * 60
@@ -89,9 +93,18 @@ func _run() -> void:
 			if step[1] != &"":
 				p.input.press(step[1])
 			continue
+		# Como um jogador: sai do círculo da bomba/pedra e de perto do barril aceso.
+		var danger := _danger_at(stage, p.position, reaction)
+		if skilled and danger != Vector2.INF and p.state in [Fighter.State.IDLE, Fighter.State.WALK]:
+			var away := p.position - danger
+			var dir_y := signf(away.y) if absf(away.y) > 0.5 else (-1.0 if p.position.y > stage.floor_rect.get_center().y else 1.0)
+			p.input.move = Vector2(signf(away.x) if absf(away.x) > 0.5 else 0.0, dir_y)
+			continue
 		var target = null
 		for e in stage.enemies() + stage.breakables():
 			if not stage.floor_rect.grow(2).has_point(e.position):
+				continue
+			if e is Breakable and (e as Breakable).is_lit():
 				continue
 			if target == null or e.position.distance_to(p.position) < target.position.distance_to(p.position):
 				target = e
@@ -174,3 +187,23 @@ func _source_name(from: Variant) -> String:
 	if from is Projectile:
 		return "abalo" if (from as Projectile).ground else "pedra"
 	return "outro" if from == null else String(from.get_script().get_global_name()) if from.get_script() else from.get_class()
+
+
+## Centro do perigo mais próximo (círculo de bomba ou pedra que o robô já "viu",
+## barril aceso) que pega o herói nessa posição, ou Vector2.INF se não houver.
+func _danger_at(stage: Stage, pos: Vector2, reaction: int) -> Vector2:
+	for n in stage.actors.get_children():
+		if n is Lob:
+			var lob := n as Lob
+			if lob.frame < reaction:
+				continue
+			var d := (pos - lob.target).abs()
+			if d.x <= lob.radius + 14.0 and d.y <= lob.radius * 0.5 + 4.0:
+				return lob.target
+		elif n is Breakable:
+			var b := n as Breakable
+			if b.is_lit() and b.fuse < Breakable.FUSE_FRAMES - reaction:
+				var d := (pos - b.position).abs()
+				if d.x <= Breakable.BARREL_RADIUS + 14.0 and d.y <= Breakable.BARREL_RADIUS * 0.5 + 4.0:
+					return b.position
+	return Vector2.INF
