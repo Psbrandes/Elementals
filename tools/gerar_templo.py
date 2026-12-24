@@ -416,9 +416,10 @@ def step_edge(w, h, rng, palette):
 
 def ruinas(out, rng):
     # --- céu de manhã dourada com névoa ---
-    s = sky(["3a5a8a", "4e74a4", "6a90ba", "92acc6", "c4c4c0", "e8d4a8", "f4e0b4"], span=(150, 300))
-    clouds(s, rng, "fff4dc", "c8b4a8", 9, (190, 265), size=(70, 140))
-    clouds(s, rng, "ffffff", "d8c8b8", 6, (245, 285), size=(40, 90))
+    # O HUD fica em cima do céu: a faixa que a câmera vê fica num azul médio, não clara demais.
+    s = sky(["3a5a8a", "4a6c9a", "5a7ca6", "6a8aae", "8a9eb8", "b0b4bc", "d8c8a8"], span=(200, 360))
+    clouds(s, rng, "c8ccd8", "8a96b0", 9, (200, 265), size=(70, 140))
+    clouds(s, rng, "d4d4dc", "98a0b4", 6, (245, 285), size=(40, 90))
     save(s, os.path.join(out, "bg_1.png"))
     # --- montanhas azuladas com o colosso e a pirâmide do templo ---
     m, hts = mountains(rng, 330, 110, pal("4a5a7e", "5a6c90", "6e82a4", "8698b8", "a0b0c8"),
