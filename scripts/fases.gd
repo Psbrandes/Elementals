@@ -11,10 +11,10 @@ class_name Fases
 ## A fase 1 usa as ruínas (o próprio bioma "ruinas") e a fase 2 as catacumbas
 ## (assets/scenery/biomas/catacumbas/, de tools/gerar_templo.py). Para usar outra arte:
 ##   1. Copie as imagens para uma pasta, por exemplo assets/scenery/fase3/:
-##      4 camadas de fundo (a 1ª é a mais longe), o chão (ladrilho que repete) e os
-##      objetos soltos em props/.
-##   2. Troque "dir", "bg" (nome das camadas, com %d no número), "floor" e as
-##      listas de objetos ("back_row", "deep_row", "front_row", "landmarks") abaixo.
+##      as camadas do horizonte (as de "layers" em StageScenery, ruinas), o chão
+##      (ladrilho que repete) e os objetos soltos em props/.
+##   2. Troque "dir", "floor" e as listas de objetos ("back_row", "deep_row",
+##      "front_row", "landmarks") abaixo. "layers" troca as camadas de parallax.
 ##   3. Ajuste "sky" (cor do céu atrás de tudo), "ambient" e "sun" (luzes) para
 ##      combinar com a arte nova.
 ## Qualquer chave que faltar usa as ruínas (StageScenery.config()).
@@ -84,15 +84,15 @@ const LIST := [
 	{"name": "Templo dos Elementos", "music": "fase", "boss_music": "chefe", "sections": "stage",
 		"scenery": {}},
 	{"name": "Cemitério de Ferro", "music": "fase", "boss_music": "chefe", "sections": FASE_2_SECTIONS,
-		# As catacumbas embaixo do templo (arte de tools/gerar_templo.py).
+		# O cemitério dos cavaleiros de ferro, na entrada das catacumbas, ao anoitecer:
+		# o mesmo horizonte em camadas da fase 1 com o sol se pondo (tools/gerar_templo.py).
 		"scenery": {
 			"dir": "res://assets/scenery/biomas/catacumbas/",
-			"bg": "bg_%d.png",
 			"floor": "chao.png",
 			"floor_back": "chao_fundo.png",
 			"curb": "borda.png",
 			"floor_tint": Color(1.0, 1.0, 1.0),
-			"sky": Color("0c0c12"),
+			"sky": Color("141432"),
 			# Escuro azulado: quem ilumina são as tochas, as velas e os cristais.
 			"ambient": Color("8a8ac8"),
 			"ambient_energy": 0.82,
@@ -101,7 +101,8 @@ const LIST := [
 			"seed": 4242,
 			"motes": [["8aa8ff", 300, 2.0, 2.0], ["ff9a48", 140, 7.0, 1.4]],
 			"rays": [],
-			"fog": ["14142a", 0.55, 600.0, 1300.0],
+			"fog": ["2a2040", 0.5, 600.0, 1300.0],
+			"birds": ["passaros.png", -1100.0, 4],
 			"lights": {"tocha": ["ffa040", 1.8, 110.0, 42.0, 44.0, "fogo"], "velas": ["ffc060", 0.8, 50.0, 10.0, 30.0, "fogo"],
 				"velas2": ["ffc060", 0.7, 45.0, 9.0, 26.0, "fogo"], "cristais_cristal": ["d0a8ff", 0.8, 55.0, 14.0, 28.0, "cristal"],
 				"cristais_gelo": ["a8f0ff", 0.8, 55.0, 12.0, 24.0, "cristal"], "cristais_fogo": ["ff8a5e", 0.8, 55.0, 11.0, 22.0, "cristal"],
@@ -112,10 +113,12 @@ const LIST := [
 				["entulho", 1.0, 1.0], ["armaduras", 1.0, 1.0], ["tocha", 1.0, 1.0], ["tocha", 1.0, 1.0], ["velas", 1.0, 1.0], ["elmo", 1.0, 1.0], ["espada1", 1.0, 1.0],
 				["espada2", 1.0, 1.0], ["escudo", 1.0, 1.0], ["escudo_redondo", 1.0, 1.0], ["cristais_cristal", 1.0, 1.0],
 				["cristais_gelo", 1.0, 1.0], ["cristais_fogo", 1.0, 1.0]],
-			"deep_row": [["arco", 1.0, 1.0], ["pilar", 1.0, 1.0], ["ossuario", 1.0, 1.0], ["pilar", 1.0, 1.0]],
+			# Beira do penhasco: muro baixo com nichos de crânios, lápides e espadas fincadas.
+			"deep_row": [["muro", 1.0, 1.0], ["lapide1", 1.0, 1.0], ["muro2", 1.0, 1.0], ["lapide2", 1.0, 1.0],
+				["espada1", 1.0, 1.0], ["muro", 1.0, 1.0], ["coluna2", 1.0, 1.0], ["lapide1", 1.0, 1.0]],
 			"front_row": ["ossos", "pedrinhas", "elmo_peq", "cranio"],
-			"deep_gap": [30.0, 70.0],
-			"landmarks": [["estatua_metal", 560.0, 0.0, 1.0], ["armadura_gigante", 1150.0, 0.0, 1.0],
+			"deep_gap": [6.0, 36.0],
+			"landmarks": [["arco", 150.0, -10.0, 1.0], ["estatua_metal", 560.0, 0.0, 1.0], ["armadura_gigante", 1150.0, 0.0, 1.0],
 				["estatua_terra", 1700.0, 0.0, 1.0], ["armadura_gigante", 2240.0, 0.0, 1.0],
 				["estatua_metal", 2700.0, 0.0, 1.0], ["porta_selada", 2930.0, -20.0, 1.0], ["estatua_terra", 3160.0, 0.0, 1.0]],
 		}},

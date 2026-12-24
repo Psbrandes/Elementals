@@ -5,14 +5,16 @@ Arte original feita em código (sem pacote de terceiros), no estilo dos heróis:
     python3 tools/gerar_templo.py               # gera os dois
     python3 tools/gerar_templo.py ruinas        # só a fase 1
 
-    ruinas/       Fase 1, Templo dos Elementos: ruínas a céu aberto numa manhã dourada,
+    ruinas/       Fase 1, Templo dos Elementos: terraço em ruínas no alto da montanha, de manhã,
                   piso de lajes rachadas, colunas quebradas, os altares dos 8 elementos
-                  com cristais, estátuas de guardiões, obeliscos e o santuário atrás do chefe.
-    catacumbas/   Fase 2, Cemitério de Ferro: as catacumbas embaixo do templo, onde dormem
-                  os cavaleiros de ferro. Arcos, nichos com crânios, sarcófagos, velas,
-                  armaduras enferrujadas e cristais que brilham no escuro.
+                  com cristais, estátuas de guardiões, parapeito na beira do penhasco e o
+                  santuário atrás do chefe. Atrás: céu, mar de nuvens e ilhas flutuantes.
+    catacumbas/   Fase 2, Cemitério de Ferro: a entrada das catacumbas, onde dormem os
+                  cavaleiros de ferro, ao pôr do sol. Arcos, muros com crânios, lápides,
+                  sarcófagos, velas, armaduras enferrujadas e cristais que brilham.
 
-Cada pasta tem: bg_1..4.png (fundo + 3 camadas), chao.png (piso, emenda nos 4 lados),
+Cada pasta tem as camadas do horizonte (ceu, nuvens_altas, montanhas, nuvens_longe, ilhas,
+nuvens_perto e picos .png, de tools/gerar_horizonte.py), passaros.png, chao.png (piso, emenda nos 4 lados),
 chao_fundo.png (o chão atrás do piso), borda.png (degrau entre os dois), props/*.png,
 barril.png e caixa.png (quebráveis: urna e baú). As sementes são fixas.
 Usa as peças e paletas de tools/gerar_reino.py.
@@ -28,6 +30,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Mask, clumps, col, fbm, lathe, mix, noise, outline, over, pad, pal, ramp, shade, specks, trim
 from gerar_cenarios import clouds, ridge
 import pixel
+import gerar_horizonte as hz
 from gerar_reino import (BG_H, BG_W, BONE, ELEMENTS, FLOWERS, GLOW, GOLD, GRASS, IRON, LEAF, LINE, LINE_NIGHT, ROOT,
                          RUST, STONE, WOOD, armor_pile, bones, brazier, bush, finish, giant_armor, helmet, mountains,
                          oak, pebbles, rect_mask, rng_for, shield_kite, shield_round, skull, sky, statue,
@@ -437,6 +440,30 @@ def ruined_temple(rng, w=170, h=140):
     return finish(out)
 
 
+def balustrade(rng, w=64, h=22, stone=SAND, broken=False):
+    """Parapeito de pedra na beira do terraço: corrimão em cima, balaústres e base."""
+    m = Mask(w, h)
+    m.rect(0, h - 4, w - 1, h - 1)
+    for x in range(3, w - 3, 7):
+        m.ellipse(x, 6, x + 4, h - 5)
+        m.rect(x + 1, 4, x + 3, h - 4)
+    m.rect(0, 0, w - 1, 4)
+    m.rect(0, 0, 5, h - 1)
+    m.rect(w - 6, 0, w - 1, h - 1)
+    mask = m.get()
+    if broken:
+        cut = int(w * rng.uniform(0.45, 0.7))
+        for x in range(cut, w):
+            mask[: int((x - cut) * 1.4 + rng.integers(0, 3)), x] = False
+        mask[:5, cut:] = False
+    img = shade(mask, stone, ambient=0.35, soft=0.7)
+    m2 = mask.copy()
+    m2[: h - 4] = False
+    img[m2] = mix(img[m2], stone[1], 0.5)
+    img = finish(img)
+    return img
+
+
 def great_crystal(rng, element="cristal", w=44, h=96):
     p = ELEMENTS[element]
     c = crystal(w, h - 12, p, rng, count=4)
@@ -506,57 +533,6 @@ def step_edge(w, h, rng, palette):
 
 
 def ruinas(out, rng):
-    # --- céu de manhã dourada com névoa ---
-    # O HUD fica em cima do céu: a faixa que a câmera vê fica num azul médio, não clara demais.
-    s = sky(["3a5a8a", "4a6c9a", "5a7ca6", "6a8aae", "8a9eb8", "b0b4bc", "d8c8a8"], span=(200, 360))
-    clouds(s, rng, "c8ccd8", "8a96b0", 9, (200, 265), size=(70, 140))
-    clouds(s, rng, "d4d4dc", "98a0b4", 6, (245, 285), size=(40, 90))
-    save(s, os.path.join(out, "bg_1.png"))
-    # --- montanhas azuladas com o colosso e a pirâmide do templo ---
-    m, hts = mountains(rng, 330, 110, pal("4a5a7e", "5a6c90", "6e82a4", "8698b8", "a0b0c8"),
-                       snow=pal("c8d2e0", "e0e6ee", "f6f8fa"))
-    zig = np.zeros((90, 160, 4), np.uint8)
-    for i in range(5):
-        lv = rect_mask(160, 90, 10 + i * 14, 90 - (i + 1) * 16, 150 - i * 14, 90 - i * 16)
-        zig[lv] = ramp(np.full((90, 160), 0.7 - i * 0.05) + np.linspace(0.12, -0.12, 160)[None, :] * np.ones((90, 1)),
-                       pal("5c6a8c", "6e7e9e", "8292b0", "98a8c2"))[lv]
-    zig[rect_mask(160, 90, 74, 8, 86, 26)] = pal("ffe0a0")[0]
-    over(m, zig, 600, int(hts[680]) - 70)
-    save(haze(m, "a8b8cc", 0.35), os.path.join(out, "bg_2.png"))
-    # --- colinas com floresta e colunas quebradas ---
-    x = np.arange(BG_W) / BG_W
-    hgt = 300 - (20 * np.sin(2 * math.pi * (2 * x + 0.2)) + 12 * np.sin(2 * math.pi * (5 * x + 0.6)) + 26)
-    hills = ridge(BG_W, BG_H, hgt, pal("2e4a46", "3a5a50", "4a6c56", "5e805c", "789462"), rng=rng)
-    trees = tree_line(rng, 306, pal("22383a", "2e4a42", "3c5e48", "4e724e"), 24, (7, 12), "1a2a2a")
-    over(hills, trees)
-    for i in range(10):
-        xx = int(i * BG_W / 10 + rng.uniform(0, 50))
-        ch = int(rng.integers(20, 44))
-        c = column(rng, ch, 6, pal("6a7888", "7e8c9a", "92a0ac", "a6b2bc", "b8c2ca", "c8d0d6"), broken=True, moss=False)
-        a = c[..., 3] > 0
-        c[a] = mix(c[a], col("7a90a0"), 0.3)
-        over(hills, c, xx, int(hgt[xx % BG_W]) - c.shape[0] + 14)
-    save(haze(hills, "a0b4c4", 0.22), os.path.join(out, "bg_3.png"))
-    # --- colunata em ruínas na frente das copas ---
-    near = np.zeros((BG_H, BG_W, 4), np.uint8)
-    trees2 = tree_line(rng, 270, pal("1c342c", "284636", "365c3e", "487444", "5e8a4a"), 16, (15, 24), "142420")
-    over(near, trees2)
-    xx = 0
-    k = 0
-    while xx < BG_W - 40:
-        n = int(rng.integers(2, 5))
-        cl = colonnade(rng, n, SAND, h=int(rng.integers(70, 96)), gap=int(rng.integers(14, 24)), broken_end=k % 2 == 0)
-        a = cl[..., 3] > 0
-        cl[a] = mix(cl[a], col("8a9ab0"), 0.28)
-        over(near, cl, xx, 312 - cl.shape[0])
-        xx += cl.shape[1] + int(rng.integers(30, 80))
-        k += 1
-    wall = rect_mask(BG_W, BG_H, 0, 300, BG_W, BG_H)
-    wp = pal("6a6464", "7e7674", "948a84", "a89c92")
-    near[wall] = surface(wall, wp, rng, base=0.55, side=0.0, grain=0.12)[wall]
-    stones(near, wall, rng, wp, 18, 7, y0=300)
-    near = outline(near, col("2a2428"))
-    save(haze(near, "98aabc", 0.08), os.path.join(out, "bg_4.png"))
     # --- chão ---
     save(flagstones(256, 128, rng, SAND, pal("2e2622", "3e342c", "4c4036"), moss=MOSS), os.path.join(out, "chao.png"))
     from gerar_reino import grass_floor
@@ -584,7 +560,131 @@ def ruinas(out, rng):
     for el in EL_ORDER:
         props["altar_" + el] = altar(rng, el)
         props["estatua_" + el] = statue(rng, el)
+    props.update({"balaustrada": balustrade(rng), "balaustrada2": balustrade(rng, 48),
+                  "balaustrada_quebrada": balustrade(rng, 56, broken=True)})
     save_props(out, props)
+    horizon_day(out, rng_for("horizonte_dia"))
+
+
+# =============================================================================
+# Horizonte (camadas de parallax)
+# =============================================================================
+
+HORIZON_FILES = ["ceu", "nuvens_altas", "montanhas", "nuvens_longe", "ilhas", "nuvens_perto", "picos"]
+
+
+def horizon_day(out, rng):
+    """Manhã no alto da montanha: céu azul, sol, cordilheira nevada, mar de nuvens."""
+    line = "2a2440"
+    s = hz.sky(["2c4c8c", "38609c", "4874ac", "5c8abc", "76a2cc", "96bad8", "bcd2e2", "e4e4dc", "f4ecd4"],
+               [0, 10, 19, 27, 34, 40, 45, 50, 56], sun=(470, 30, 6), sun_color="fff8e0", glow="fff0c0")
+    s[hz.HZ + 4:] = col("d8dcea")
+    save(s, os.path.join(out, "ceu.png"), amount=0.3, outline_fix=False)
+    m = hz.far_mountains(rng, hz.HZ + 8, 52, ["4c5a8c", "5a6a9a", "6c7caa", "8292bc", "9aaacc"],
+                         snow=["c4d0e4", "eef2f8"])
+    m2 = hz.far_mountains(rng, hz.HZ + 8, 22, ["7080aa", "7e8eb4", "8e9ec0", "a0b0cc", "b2c0d8"])
+    over(m, m2)
+    save(m, os.path.join(out, "montanhas.png"), amount=0.3, outline_fix=False)
+    w = hz.blank()
+    hz.wisps(w, rng, "f0f4fa", "bccae0", 12, (4, 34))
+    save(w, os.path.join(out, "nuvens_altas.png"), amount=0.2, outline_fix=False)
+    save(hz.cloud_sea(rng, hz.HZ + 2, ["f6f6f8", "e2e6f2", "cad2e8", "b0bcdc"], rows=3, rmax=16),
+         os.path.join(out, "nuvens_longe.png"), amount=0.3, outline_fix=False)
+    # ilhas flutuantes com ruínas, cachoeiras e cristais
+    isl = hz.blank()
+    rock = ["5c4a54", "7a6268", "9a7e7a", "b89a8a", "d0b49a"]
+    grass = ["3e6a3a", "5a8a44", "7eaa52"]
+    water = ["9ad0f0", "e4f6ff"]
+    stone = ["8a7a74", "a8968a", "c4b29e", "dccab0"]
+    kinds = ["templo", "arco", "colunas"]
+    crys = [["5a3a8a", "7a54b4", "a07ee0", "c8a8ff", "eedcff"], ["2a5a8a", "3a7ab4", "5aa0e0", "8ac8ff", "d0f0ff"],
+            ["8a3a2a", "b4543a", "e07e4a", "ffa86a", "ffe0b0"]]
+    for i, (x, y, w) in enumerate(((40, 10, 64), (250, 26, 40), (420, 6, 78), (560, 30, 34))):
+        tree = hz.pine(rng, 16, ["24483a", "325e44", "44784e"], line) if i % 2 else None
+        ruin = hz.tiny_ruin(rng, stone, line, kinds[i % 3]) if w > 38 else None
+        il = hz.floating_island(rng, w, rock, grass, line, water=water if i != 1 else None, ruin=ruin,
+                                crystal_pal=crys[i % 3], tree=tree)
+        il = haze(il, "c0cce0", 0.18 if w > 50 else 0.3)
+        hz._wrap(isl, il, x, y - 40)
+    save(isl, os.path.join(out, "ilhas.png"), amount=0.5)
+    near_c = hz.cloud_sea(rng, 82, ["ffffff", "eef0f8", "d8deee", "c0c8e2"], rows=2, rmax=20)
+    save(near_c, os.path.join(out, "nuvens_perto.png"), amount=0.3, outline_fix=False)
+    # picos de pedra mais perto: um com torre e estandarte, um com cristal preso por correntes
+    pk = hz.blank()
+    prock = ["3a3448", "4e465a", "665a6c", "807080", "9c8a90"]
+    leaf = ["1e3c34", "2a5040", "3a684a"]
+    a = hz.spire(rng, 46, 92, prock, line, cap_pal=grass)
+    hz._wrap(pk, a, 20, 26)
+    t = hz.watchtower(rng, stone, None, line)
+    hz._wrap(pk, t, 34, 26 - t.shape[0] + 4)
+    b = hz.banner(rng, 22, ["8a2a2a", "c04a3a", "e87a5a"], line=line)
+    hz._wrap(pk, b, 48, 26 - t.shape[0] - 14)
+    for k, (x, hh) in enumerate(((210, 70), (236, 58))):
+        sp = hz.spire(rng, 30, hh + 30, prock, line, cap_pal=grass)
+        hz._wrap(pk, sp, x, hz.LH - hh)
+        for j in range(2):
+            pn = hz.pine(rng, int(rng.integers(12, 18)), leaf, line)
+            hz._wrap(pk, pn, x + 4 + j * 12, hz.LH - hh - pn.shape[0] + 3)
+    c = hz.spire(rng, 38, 70, prock, line, cap_pal=grass)
+    hz._wrap(pk, c, 352, 50)
+    cr = hz.big_crystal(rng, 24, crys[1], line)
+    hz._wrap(pk, cr, 359, 16)
+    hz.chains(pk, 354, 52, 362, 34, col("3a3040"))
+    hz.chains(pk, 386, 52, 378, 34, col("3a3040"))
+    save(haze(pk, "a8b8d4", 0.12), os.path.join(out, "picos.png"), amount=0.6)
+    save(hz.birds(["2a2a40", "3a3a54"], line), os.path.join(out, "passaros.png"), amount=0.0, outline_fix=False)
+
+
+def horizon_dusk(out, rng):
+    """Anoitecer no cemitério dos cavaleiros: sol se pondo, estrelas, nuvens rosadas."""
+    line = "140e1e"
+    s = hz.sky(["141432", "1c1a40", "2a2050", "40285c", "5e3064", "86385e", "b04a58", "d86a50", "f09a58", "ffc878"],
+               [0, 8, 15, 21, 27, 33, 38, 43, 48, 54], sun=(330, 36, 9), sun_color="ffe8a8", glow="ff9a60",
+               stars=90, rng=rng)
+    s[hz.HZ + 4:] = col("8a4060")
+    save(s, os.path.join(out, "ceu.png"), amount=0.2, outline_fix=False)
+    w = hz.blank()
+    hz.wisps(w, rng, "e88a78", "8a3a60", 10, (14, 40))
+    save(w, os.path.join(out, "nuvens_altas.png"), amount=0.1, outline_fix=False)
+    m = hz.far_mountains(rng, hz.HZ + 8, 50, ["241a3a", "2c2044", "36284e", "42305a", "503a66"], rim="e0805a")
+    m2 = hz.far_mountains(rng, hz.HZ + 8, 22, ["3a2a50", "44305a", "503864", "5e4270", "6c4c7a"], rim="ff9a68")
+    over(m, m2)
+    save(m, os.path.join(out, "montanhas.png"), amount=0.2, outline_fix=False)
+    save(hz.cloud_sea(rng, hz.HZ + 2, ["ffb890", "d8808a", "9a5a80", "6a4070"], rows=3, rmax=16),
+         os.path.join(out, "nuvens_longe.png"), amount=0.2, outline_fix=False)
+    isl = hz.blank()
+    rock = ["241c2e", "34283c", "463648", "5a4656", "6e5864"]
+    grass = ["1e2a2a", "2a3a32", "3a4c3a"]
+    stone = ["2e2a3a", "403a4c", "54506a", "6a6680"]
+    crys = [["3a2a6a", "5a3a9a", "8a5ad0", "c098ff", "eedcff"], ["1a4a6a", "2a6a9a", "4a9ad0", "8ad0ff", "d8f4ff"],
+            ["6a2a1a", "9a3a24", "d0603a", "ff9a5a", "ffe0b0"]]
+    kinds = ["arco", "colunas", "templo"]
+    for i, (x, y, w_) in enumerate(((60, 14, 70), (290, 30, 38), (430, 8, 60), (575, 26, 40))):
+        ruin = hz.tiny_ruin(rng, stone, line, kinds[i % 3]) if w_ > 50 else None
+        il = hz.floating_island(rng, w_, rock, grass, line, water=["c098ff", "f0e0ff"] if i == 2 else None, ruin=ruin,
+                                crystal_pal=crys[i % 3])
+        il = haze(il, "7a3e68", 0.2)
+        hz._wrap(isl, il, x, y - 40)
+    save(isl, os.path.join(out, "ilhas.png"), amount=0.3)
+    save(hz.cloud_sea(rng, 82, ["f0a088", "c87088", "985a82", "6a4474"], rows=2, rmax=20),
+         os.path.join(out, "nuvens_perto.png"), amount=0.2, outline_fix=False)
+    pk = hz.blank()
+    prock = ["140e1e", "1e1628", "2a2034", "382a40", "48364e"]
+    a = hz.spire(rng, 46, 90, prock, line, cap_pal=grass)
+    hz._wrap(pk, a, 120, 30)
+    t = hz.watchtower(rng, ["1e1a28", "2a2636", "383448", "48445a"], None, line, lit="ffb050")
+    hz._wrap(pk, t, 134, 30 - t.shape[0] + 4)
+    b = hz.banner(rng, 22, ["3a1a2a", "6a2a3a", "9a3a44"], line=line)
+    hz._wrap(pk, b, 148, 30 - t.shape[0] - 14)
+    for x, hh in ((380, 64), (404, 50)):
+        sp = hz.spire(rng, 28, hh + 30, prock, line, cap_pal=grass)
+        hz._wrap(pk, sp, x, hz.LH - hh)
+    c = hz.spire(rng, 36, 66, prock, line, cap_pal=grass)
+    hz._wrap(pk, c, 560, 52)
+    cr = hz.big_crystal(rng, 22, crys[0], line)
+    hz._wrap(pk, cr, 567, 20)
+    save(haze(pk, "5a2e58", 0.1), os.path.join(out, "picos.png"), amount=0.3)
+    save(hz.birds(["0e0a16", "1e1428"], line), os.path.join(out, "passaros.png"), amount=0.0, outline_fix=False)
 
 
 # =============================================================================
@@ -747,47 +847,6 @@ def sealed_door(rng, w=120, h=130, stone=CRYPT):
 
 
 def catacumbas(out, rng):
-    # --- fundo: teto e parede de pedra no escuro ---
-    s = sky(["0c0c12", "10101a", "141420", "1a1a28", "202030"], span=(150, 310))
-    for _ in range(40):
-        x, y = int(rng.integers(0, BG_W)), int(rng.integers(220, 300))
-        l = int(rng.integers(6, 18))
-        s[y:y + l, x] = col("1e1e2c")
-    save(s, os.path.join(out, "bg_1.png"))
-    # --- caverna ao longe com veios de cristal ---
-    m, hts = mountains(rng, 336, 80, pal("12121c", "181824", "1e1e2c", "262636"))
-    for _ in range(40):
-        x = int(rng.integers(0, BG_W))
-        y = int(hts[x]) + int(rng.integers(6, 40))
-        p = ELEMENTS[EL_ORDER[int(rng.integers(0, 8))]]
-        if y < BG_H - 4:
-            m[y:y + 3, x:x + 2] = p[3]
-            m[y, x] = p[4]
-    save(haze(m, "2a2a44", 0.25), os.path.join(out, "bg_2.png"))
-    # --- arcadas no escuro ---
-    far = np.zeros((BG_H, BG_W, 4), np.uint8)
-    fp = pal("141420", "1a1a28", "222232", "2a2a3c")
-    for xx in range(0, BG_W, 80):
-        a = crypt_arch(rng, 80, 100, fp.repeat(2, axis=0)[:6] if False else pal("121220", "181826", "1e1e2e", "262636", "2e2e40", "363648"))
-        over(far, a, xx, 312 - a.shape[0])
-    wall = rect_mask(BG_W, BG_H, 0, 306, BG_W, BG_H)
-    far[wall] = surface(wall, fp, rng, base=0.5, side=0.0, grain=0.12)[wall]
-    save(haze(far, "262640", 0.15), os.path.join(out, "bg_3.png"))
-    # --- parede com nichos de crânios e tochas ---
-    near = np.zeros((BG_H, BG_W, 4), np.uint8)
-    xx = 0
-    while xx < BG_W:
-        o = ossuary_wall(rng, 120, 96, pal("181822", "20202c", "2a2a38", "343446", "40405a", "50506c"))
-        over(near, o, xx, 312 - o.shape[0])
-        xx += o.shape[1]
-        p = pillar_big(rng, 26, 110, pal("1c1c28", "262634", "323244", "3e3e54", "4c4c66", "5c5c7a"))
-        over(near, p, xx - 13, 314 - p.shape[0])
-        t = wall_torch(rng)
-        over(near, t, xx - 30, 260)
-    over(near, np.zeros((1, 1, 4), np.uint8))
-    floor = rect_mask(BG_W, BG_H, 0, 310, BG_W, BG_H)
-    near[floor] = surface(floor, pal("141418", "1a1a20", "22222a"), rng, base=0.5, side=0.0, grain=0.2)[floor]
-    save(near, os.path.join(out, "bg_4.png"))
     # --- chão ---
     save(flagstones(256, 128, rng, pal("262630", "32323e", "40404c", "4e4e5c", "5e5e6e", "70707e"),
                     pal("0c0c10", "121216", "18181e"), moss=pal("1c2a22", "24342a", "2e4030"), size=(28, 14)),
@@ -820,7 +879,12 @@ def catacumbas(out, rng):
         a = st[..., 3] > 0
         st[a] = mix(st[a], col("1a1a28"), 0.45)
         props[name] = st
+    from gerar_reino import tombstone
+    props.update({"muro": ossuary_wall(rng, 60, 30, pal("181822", "20202c", "2a2a38", "343446", "40405a", "50506c")),
+                  "muro2": ossuary_wall(rng, 44, 26, pal("181822", "20202c", "2a2a38", "343446", "40405a", "50506c")),
+                  "lapide1": tombstone(rng), "lapide2": tombstone(rng, "cross")})
     save_props(out, props)
+    horizon_dusk(out, rng_for("horizonte_noite"))
 
 
 SCENES = {"ruinas": ruinas, "catacumbas": catacumbas}

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bd6riro16q2hr"
-path="res://.godot/imported/bg_1.png-0011487ea138b2c3eacbda9a8a5ee37e.ctex"
+uid="uid://wuerkuu6jpch"
+path="res://.godot/imported/lapide1.png-4dc492a9545fcf7c6c8a1aed13437c9c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/scenery/biomas/ruinas/bg_1.png"
-dest_files=["res://.godot/imported/bg_1.png-0011487ea138b2c3eacbda9a8a5ee37e.ctex"]
+source_file="res://assets/scenery/biomas/catacumbas/props/lapide1.png"
+dest_files=["res://.godot/imported/lapide1.png-4dc492a9545fcf7c6c8a1aed13437c9c.ctex"]
 
 [params]
 

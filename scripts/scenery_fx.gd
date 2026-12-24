@@ -12,6 +12,42 @@ var _lights: Array = []
 var _halos: Array = []
 ## [multimesh, sementes, cor, subida]
 var _motes: Array = []
+## [material, velocidade]: camadas que andam sozinhas (nuvens).
+var _drifts: Array = []
+
+
+## [nó, altura base, amplitude, fase]: camadas que balançam devagar (ilhas flutuantes).
+var _bobs: Array = []
+## [sprite, velocidade, y base, fase]: passarinhos voando em bando pelo céu.
+var _birds: Array = []
+var _bird_z := 0.0
+
+
+func add_bob(node: Node3D, amplitude: float) -> void:
+	_bobs.append([node, node.position.y, amplitude, _rng.randf() * TAU])
+
+
+## Bando de passarinhos (folha de 2 quadros) numa distância z, voando para a direita.
+## px = tamanho de 1 px da tela nessa distância.
+func add_birds(texture: Texture2D, z: float, y: float, px: float, count: int) -> void:
+	_bird_z = z
+	for i in count:
+		var bird := Sprite3D.new()
+		bird.texture = texture
+		bird.hframes = 2
+		bird.pixel_size = px
+		bird.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		bird.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+		bird.no_depth_test = false
+		bird.position = Vector3(-i * 14.0 * px + _rng.randf_range(-4, 4) * px, y + (absf(i - count / 2.0)) * 5.0 * px
+			+ _rng.randf_range(-2, 2) * px, z)
+		add_child(bird)
+		_birds.append([bird, px * 26.0, bird.position.y, _rng.randf() * TAU, bird.position.x])
+
+
+## Camada que anda sozinha na horizontal (nuvens, névoa), em uv por segundo.
+func add_drift(material: StandardMaterial3D, speed: float) -> void:
+	_drifts.append([material, speed])
 var _time := 0.0
 ## Sorteio próprio: não pode gastar o randf() global, que a IA dos inimigos usa.
 var _rng := RandomNumberGenerator.new()
@@ -134,12 +170,37 @@ func _update_motes() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_update_motes()
+	for d: Array in _drifts:
+		var m: StandardMaterial3D = d[0]
+		m.uv1_offset.x = fposmod(_time * float(d[1]), 1.0)
+	for b: Array in _bobs:
+		var node: Node3D = b[0]
+		node.position.y = float(b[1]) + sin(_time * 0.6 + float(b[3])) * float(b[2])
+	_update_birds()
 	for entry: Array in _lights:
 		(entry[0] as OmniLight3D).light_energy = float(entry[1]) * _flicker(entry[2], float(entry[3]))
 	for entry: Array in _halos:
 		var base: Color = entry[1]
 		var k := _flicker(entry[2], float(entry[3]))
 		(entry[0] as Sprite3D).modulate = Color(base.r, base.g, base.b, base.a * k)
+
+
+## O bando cruza o céu, sai pela direita da tela e volta pela esquerda um tempo depois.
+func _update_birds() -> void:
+	if _birds.is_empty():
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var depth := camera.position.z - _bird_z
+	var half := depth * 0.5
+	var cycle := half * 2.0 + depth * 0.6
+	for b: Array in _birds:
+		var bird: Sprite3D = b[0]
+		var travel := fposmod(_time * float(b[1]) + float(b[4]) + half, cycle) - half
+		bird.position.x = camera.position.x + travel
+		bird.position.y = float(b[2]) + sin(_time * 2.0 + float(b[3])) * 1.5 * bird.pixel_size
+		bird.frame = int(_time * 6.0 + float(b[3])) % 2
 
 
 func _flicker(kind: String, phase: float) -> float:

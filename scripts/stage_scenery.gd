@@ -1,7 +1,8 @@
 class_name StageScenery
 ## Cenário 3D da fase, montado em código a partir das seções da fase. O padrão é o
-## Templo dos Elementos em ruínas (arte de tools/gerar_templo.py): a fase 1 nas ruínas a
-## céu aberto e a fase 2 nas catacumbas embaixo dele (Cemitério de Ferro). Também dá para
+## Templo dos Elementos em ruínas (arte de tools/gerar_templo.py), num terraço no alto da
+## montanha: a fase 1 de manhã e a fase 2 ao pôr do sol, na entrada das catacumbas
+## (Cemitério de Ferro). Também dá para
 ## jogar na vila medieval (tools/gerar_reino.py), em 4 cenários elementais (Terra, Deserto,
 ## Natureza e Vulcão, de tools/gerar_cenarios.py) e no ferro-velho antigo (CraftPix).
 ## Cada um fica em assets/scenery/biomas/<id>/.
@@ -12,6 +13,9 @@ class_name StageScenery
 ##
 ## - Fundo: 4 camadas (céu + 3) em painéis cada vez mais longe da câmera, então
 ##   a perspectiva já dá o parallax (o céu quase parado, as silhuetas perto andando).
+##   Com "layers" (o templo) o chão acaba na beira de um penhasco e atrás dele fica o
+##   horizonte: várias camadas de parallax (_parallax) que se encaixam na mesma faixa
+##   da tela, com nuvens andando, ilhas balançando e passarinhos (SceneryFx).
 ## - Chão com a textura do bioma, do fundo até a frente da câmera. Com "floor_back" o
 ##   chão atrás da área de luta é outro (grama atrás da rua), com o meio-fio "curb" na emenda.
 ##   Com "floor_px" cada pixel da textura vale 1 unidade (fica do tamanho dos heróis).
@@ -49,7 +53,14 @@ const BIOMES := {
 		"sky": Color("3a5a8a"), "ambient": Color("e4e2f2"), "sun": Color("fff0d0"), "floor": Color(1.0, 1.0, 1.0),
 		"ambient_energy": 0.85, "sun_energy": 0.35,
 		"barrel_tint": Color(1.0, 1.0, 1.0), "floor_px": true,
-		"floor_back": "chao_fundo.png", "curb": "borda.png", "deep_gap": [40.0, 90.0],
+		"floor_back": "chao_fundo.png", "curb": "borda.png", "deep_gap": [0.0, 30.0],
+		# Terraço do templo na beira do penhasco: atrás dele, o horizonte em camadas de parallax
+		# (quanto mais longe, mais devagar): céu, montanhas, mar de nuvens, ilhas flutuantes
+		# (que balançam), nuvens perto e picos de pedra. [arquivo, z, vento uv/s, balanço px]
+		"floor_end": -250.0, "deep_z": [-215.0, -245.0], "landmark_z": -205.0,
+		"layers": [["ceu.png", -20000.0, 0.0], ["nuvens_altas.png", -9000.0, 0.003], ["montanhas.png", -6000.0, 0.0], ["nuvens_longe.png", -2600.0, 0.002],
+			["ilhas.png", -1500.0, 0.0, 1.5], ["nuvens_perto.png", -800.0, 0.004], ["picos.png", -560.0, 0.0]],
+		"birds": ["passaros.png", -1100.0, 5],
 		# Visual moderno: chão e objetos recebem luz (ambiente frio + sol quente), as fontes
 		# de luz tremulam, poeira dourada no ar, raios de sol e névoa no fundo.
 		"floor_shaded": true, "props_shaded": true,
@@ -68,8 +79,9 @@ const BIOMES := {
 			["moita", 0.9, 1.0], ["moita_flor", 0.9, 1.0], ["braseiro", 1.0, 1.0], ["altar_fogo", 1.0, 1.0], ["altar_agua", 1.0, 1.0],
 			["altar_folha", 1.0, 1.0], ["altar_vento", 1.0, 1.0], ["altar_terra", 1.0, 1.0], ["altar_metal", 1.0, 1.0],
 			["altar_cristal", 1.0, 1.0], ["altar_gelo", 1.0, 1.0]],
-		"deep": [["colunata", 1.0, 1.0], ["colunata2", 1.0, 1.0], ["carvalho1", 0.95, 1.05], ["carvalho2", 0.95, 1.05],
-			["coluna_inteira", 1.0, 1.0], ["obelisco_fogo", 1.0, 1.0], ["obelisco_agua", 1.0, 1.0], ["coluna1", 1.2, 1.3]],
+		"deep": [["balaustrada", 1.0, 1.0], ["balaustrada2", 1.0, 1.0], ["balaustrada_quebrada", 1.0, 1.0],
+			["balaustrada", 1.0, 1.0], ["coluna2", 1.0, 1.0], ["balaustrada2", 1.0, 1.0], ["moita", 0.9, 1.0],
+			["coluna_inteira", 1.0, 1.0], ["balaustrada_quebrada", 1.0, 1.0], ["obelisco_agua", 0.8, 0.8]],
 		"front": ["grama1", "grama2", "pedrinhas", "flores"],
 		# [objeto, x na fase, z (0 = fileira funda), escala]
 		"landmarks": [["estatua_fogo", 300.0, 0.0, 1.0], ["estatua_agua", 640.0, 0.0, 1.0], ["cristal_grande", 1000.0, 0.0, 1.0],
@@ -201,6 +213,13 @@ static func config() -> Dictionary:
 		# que recebem a luz das tochas.
 		"lights": b.get("lights", {}), "motes": b.get("motes", []), "rays": b.get("rays", []),
 		"props_shaded": b.get("props_shaded", false), "fog": b.get("fog", []),
+		# Horizonte e parallax: o chão acaba em "floor_end" (beira do penhasco, com a borda
+		# "rim") e atrás dele ficam as camadas de "layers", cada uma numa distância (quanto
+		# mais longe, mais devagar ela corre na tela).
+		"floor_end": b.get("floor_end", FLOOR_DEEP), "rim": b.get("rim", ""), "layers": b.get("layers", []),
+		"birds": b.get("birds", []),
+		"deep_z": b.get("deep_z", [FLOOR_BACK - 120.0, FLOOR_BACK - 210.0]),
+		"landmark_z": b.get("landmark_z", FLOOR_BACK - 165.0),
 	}
 	if _phase_art():
 		cfg.merge(Fases.scenery(), true)
@@ -247,7 +266,8 @@ static func build(view: Node3D) -> void:
 	rng.seed = _cfg["seed"]
 	_row(root, rng, _cfg["back_row"], left, right, 34.0, 70.0, FLOOR_BACK - 26.0, FLOOR_BACK - 70.0)
 	var deep_gap: Array = _cfg["deep_gap"]
-	_row(root, rng, _cfg["deep_row"], left, right, deep_gap[0], deep_gap[1], FLOOR_BACK - 120.0, FLOOR_BACK - 210.0,
+	var deep_z: Array = _cfg["deep_z"]
+	_row(root, rng, _cfg["deep_row"], left, right, deep_gap[0], deep_gap[1], float(deep_z[0]), float(deep_z[1]),
 		_cfg["landmarks"])
 	_landmarks(root)
 	_front(root, rng, left, right)
@@ -258,13 +278,17 @@ static func build(view: Node3D) -> void:
 ## Terra do fundo até a frente da câmera, num plano só.
 static func _floor(root: Node3D, left: float, right: float) -> void:
 	var near := FLOOR_FRONT + 300.0
+	var far: float = _cfg["floor_end"]
 	if _cfg["floor_back"] == "":
-		_floor_strip(root, _cfg["floor"], left, right, FLOOR_DEEP, near, 0.0)
+		_floor_strip(root, _cfg["floor"], left, right, far, near, 0.0)
 		return
 	# Rua na área de luta; atrás dela o outro chão, com o meio-fio na emenda.
 	var seam := FLOOR_BACK - 14.0
 	_floor_strip(root, _cfg["floor"], left, right, seam, near, 0.0)
-	_floor_strip(root, _cfg["floor_back"], left, right, FLOOR_DEEP, seam, 0.0)
+	_floor_strip(root, _cfg["floor_back"], left, right, far, seam, 0.0)
+	if _cfg["rim"] != "":
+		var rim := _texture(_cfg["rim"])
+		_floor_strip(root, _cfg["rim"], left, right, far, far + rim.get_height(), 0.2, true)
 	if _cfg["curb"] != "":
 		var curb := _texture(_cfg["curb"])
 		_floor_strip(root, _cfg["curb"], left, right, seam - curb.get_height() / 2.0, seam + curb.get_height() / 2.0, 0.2,
@@ -314,6 +338,9 @@ static func _floor_piece(root: Node3D, file: String, left: float, right: float, 
 
 ## As 4 camadas do bioma, repetidas na largura (as bordas das imagens emendam).
 static func _background(root: Node3D, left: float, right: float) -> void:
+	if not _cfg["layers"].is_empty():
+		_parallax(root, left, right)
+		return
 	for i in BACKGROUND.size():
 		var layer: Dictionary = BACKGROUND[i]
 		var texture := _texture(_cfg["bg"] % (i + 1))
@@ -336,6 +363,65 @@ static func _background(root: Node3D, left: float, right: float) -> void:
 		material.uv1_scale = Vector3(width / tile_width, 1.0, 1.0)
 		mesh.material_override = material
 		root.add_child(mesh)
+
+
+## Faixa da tela entre o alto da imagem e a beira do chão, vista numa distância z:
+## devolve [y do alto, y de baixo] do painel nessa distância. Todas as camadas mapeiam a
+## imagem nessa mesma faixa da tela, então o horizonte pintado na mesma linha de todas
+## as imagens bate, e só a velocidade de cada uma muda (o parallax).
+## As imagens são desenhadas com LAYER_MARGIN de sobra em cima e embaixo.
+const LAYER_MARGIN := [0.04, 0.08]
+static func layer_band(z: float) -> Array:
+	var cam_y := View3D.CAMERA_HEIGHT
+	var cam_z := View3D.CAMERA_DISTANCE
+	var top_angle := deg_to_rad(View3D.CAMERA_PITCH - View3D.CAMERA_FOV / 2.0)
+	var y_top := cam_y - tan(top_angle) * (cam_z - z)
+	var y_edge := cam_y - cam_y * (cam_z - z) / (cam_z - float(_cfg["floor_end"]))
+	var span := y_top - y_edge
+	var m: Array = LAYER_MARGIN
+	# Visível de y_edge a y_top: a imagem sobra m[0] em cima e m[1] embaixo.
+	var full := span / (1.0 - float(m[0]) - float(m[1]))
+	var bottom := y_edge - full * float(m[1])
+	return [bottom + full, bottom]
+
+
+## Camadas de parallax: [arquivo, z, velocidade do vento (uv/s), balanço vertical (px da tela)].
+static func _parallax(root: Node3D, left: float, right: float) -> void:
+	for layer: Array in _cfg["layers"]:
+		var texture := _texture(layer[0])
+		var z := float(layer[1])
+		var band := layer_band(z)
+		var height: float = band[0] - band[1]
+		var tile_width := height * texture.get_width() / texture.get_height()
+		var extra: float = (View3D.CAMERA_DISTANCE - z) * 1.4
+		var width := right - left + extra * 2.0
+		var quad := QuadMesh.new()
+		quad.size = Vector2(width, height)
+		var mesh := MeshInstance3D.new()
+		mesh.mesh = quad
+		mesh.position = Vector3((left + right) / 2.0, float(band[1]) + height / 2.0, z)
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = texture
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		material.texture_repeat = true
+		material.uv1_scale = Vector3(width / tile_width, 1.0, 1.0)
+		material.disable_fog = true
+		mesh.material_override = material
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(mesh)
+		if float(layer[2]) != 0.0:
+			_fx.add_drift(material, float(layer[2]))
+		if layer.size() > 3 and float(layer[3]) != 0.0:
+			# 1 px da tela nessa distância = height / altura da imagem
+			_fx.add_bob(mesh, float(layer[3]) * height / texture.get_height())
+	var birds: Array = _cfg["birds"]
+	if not birds.is_empty():
+		var z := float(birds[1])
+		var band := layer_band(z)
+		var px: float = (band[0] - band[1]) / _texture(_cfg["layers"][0][0]).get_height()
+		_fx.add_birds(_texture(birds[0]), z, float(band[0]) - (band[0] - band[1]) * 0.25, px, int(birds[2]))
 
 
 ## Fileira de objetos em pé, com espaçamento e profundidade sorteados. O espaço dos
@@ -366,7 +452,7 @@ static func _row(root: Node3D, rng: RandomNumberGenerator, pieces: Array, left: 
 ## Objetos grandes em pontos fixos da fase, na altura da fileira funda.
 static func _landmarks(root: Node3D) -> void:
 	for mark: Array in _cfg["landmarks"]:
-		_prop(root, mark[0], Vector3(float(mark[1]), 0.0, FLOOR_BACK - 165.0 + float(mark[2])), float(mark[3]), false)
+		_prop(root, mark[0], Vector3(float(mark[1]), 0.0, float(_cfg["landmark_z"]) + float(mark[2])), float(mark[3]), false)
 
 
 ## Detalhes pequenos perto da câmera, espaçados para não esconder a luta.

@@ -103,8 +103,16 @@ func test_scenery_is_swappable() -> void:
 	_check(StageScenery.setting("dir").ends_with("catacumbas/"), "fase 2: as catacumbas")
 	_check(StageScenery.setting("floor_px") == StageScenery.data("ruinas")["floor_px"], "o que a fase não troca vem do padrão")
 	var dir: String = StageScenery.setting("dir")
-	for i in 4:
-		_check(ResourceLoader.exists(dir + StageScenery.setting("bg") % (i + 1)), "camada %d do fundo existe" % (i + 1))
+	for id in ["ruinas", "catacumbas"]:
+		for layer: Array in StageScenery.setting("layers"):
+			_check(ResourceLoader.exists(StageScenery.DIR + id + "/" + layer[0]), "%s: camada do horizonte %s existe" % [id, layer[0]])
+		_check(ResourceLoader.exists(StageScenery.DIR + id + "/" + StageScenery.setting("birds")[0]), "%s: passarinhos existem" % id)
+	_check(StageScenery.setting("layers").size() >= 5, "o horizonte tem pelo menos 5 camadas de parallax")
+	var bands: Array = []
+	for layer: Array in StageScenery.setting("layers"):
+		bands.append(float(layer[1]))
+	for i in range(1, bands.size()):
+		_check(bands[i] > bands[i - 1], "camada %d fica na frente da anterior" % i)
 	for key in ["floor", "floor_back", "curb"]:
 		_check(ResourceLoader.exists(dir + StageScenery.setting(key)), "%s existe" % key)
 	for key in ["back_row", "deep_row", "landmarks"]:
@@ -137,7 +145,7 @@ func test_fase_two_loads_its_sections() -> void:
 	for node in scenery.get_children():
 		if node is MeshInstance3D and node.material_override is StandardMaterial3D:
 			var tex: Texture2D = node.material_override.albedo_texture
-			if tex and tex.resource_path.ends_with("catacumbas/bg_1.png"):
+			if tex and tex.resource_path.ends_with("catacumbas/ceu.png"):
 				bg_ok = true
 	_check(bg_ok, "o cenário 3D usa as camadas da fase 2")
 	# Anda até a primeira trava e confere que a primeira onda é a da fase 2.

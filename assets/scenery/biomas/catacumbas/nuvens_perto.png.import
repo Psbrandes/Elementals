@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b34v5rctk6rrm"
-path="res://.godot/imported/bg_4.png-e54d9a2e18914acda16406f0a1178f8a.ctex"
+uid="uid://csxq08ueiggk5"
+path="res://.godot/imported/nuvens_perto.png-737c019bf374d9a3a6d1712434697189.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/scenery/biomas/ruinas/bg_4.png"
-dest_files=["res://.godot/imported/bg_4.png-e54d9a2e18914acda16406f0a1178f8a.ctex"]
+source_file="res://assets/scenery/biomas/catacumbas/nuvens_perto.png"
+dest_files=["res://.godot/imported/nuvens_perto.png-737c019bf374d9a3a6d1712434697189.ctex"]
 
 [params]
 

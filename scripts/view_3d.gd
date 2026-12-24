@@ -231,7 +231,7 @@ func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = CAMERA_FOV
 	camera.rotation_degrees = Vector3(-CAMERA_PITCH, 0.0, 0.0)
-	camera.far = 4000.0
+	camera.far = 30000.0
 	camera.near = 10.0
 	add_child(camera)
 	camera.make_current()

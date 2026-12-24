@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d2fdrrxtu8aqs"
-path="res://.godot/imported/bg_3.png-1f79eafde7af4bb9c86537d5a5f460ff.ctex"
+uid="uid://dpxj2ueelfqyj"
+path="res://.godot/imported/ceu.png-65cdba8d1f1f033b1cdaa2498d5aa080.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/scenery/biomas/catacumbas/bg_3.png"
-dest_files=["res://.godot/imported/bg_3.png-1f79eafde7af4bb9c86537d5a5f460ff.ctex"]
+source_file="res://assets/scenery/biomas/catacumbas/ceu.png"
+dest_files=["res://.godot/imported/ceu.png-65cdba8d1f1f033b1cdaa2498d5aa080.ctex"]
 
 [params]
 
