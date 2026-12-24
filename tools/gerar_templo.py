@@ -25,12 +25,103 @@ import numpy as np
 from scipy import ndimage as ndi
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pixel import Mask, clumps, col, fbm, lathe, mix, noise, outline, over, pad, pal, ramp, save, shade, specks, trim
+from pixel import Mask, clumps, col, fbm, lathe, mix, noise, outline, over, pad, pal, ramp, shade, specks, trim
 from gerar_cenarios import clouds, ridge
+import pixel
 from gerar_reino import (BG_H, BG_W, BONE, ELEMENTS, FLOWERS, GLOW, GOLD, GRASS, IRON, LEAF, LINE, LINE_NIGHT, ROOT,
                          RUST, STONE, WOOD, armor_pile, bones, brazier, bush, finish, giant_armor, helmet, mountains,
-                         oak, pebbles, rect_mask, rng_for, save_props, shield_kite, shield_round, skull, sky, statue,
+                         oak, pebbles, rect_mask, rng_for, shield_kite, shield_round, skull, sky, statue,
                          stones, surface, sword_in_ground, tree_line, tuft)
+
+# --- Visual moderno (o mesmo dos heróis novos) -------------------------------------
+# Sem pontilhado: as faixas de cor ficam limpas (o limiar do Bayer vira 0,5 fixo).
+pixel.BAYER[:] = 0.5
+# Troca de matiz: a sombra puxa para azul-roxo (0,70) e ganha saturação; a luz puxa para
+# amarelo quente (0,14) e perde um pouco. Contorno com o tom mais escuro da própria cor.
+SHADOW_HUE, LIGHT_HUE = 0.70, 0.14
+
+
+def _rgb_to_hsv(rgb):
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    mx = rgb.max(-1)
+    mn = rgb.min(-1)
+    d = mx - mn
+    h = np.zeros_like(mx)
+    m = d > 1e-6
+    rm = m & (mx == r)
+    gm = m & (mx == g) & ~rm
+    bm = m & ~rm & ~gm
+    h[rm] = ((g - b)[rm] / d[rm]) % 6
+    h[gm] = (b - r)[gm] / d[gm] + 2
+    h[bm] = (r - g)[bm] / d[bm] + 4
+    h = h / 6.0
+    s = np.where(mx > 1e-6, d / np.maximum(mx, 1e-6), 0)
+    return h, s, mx
+
+
+def _hsv_to_rgb(h, s, v):
+    i = np.floor(h * 6).astype(int) % 6
+    f = h * 6 - np.floor(h * 6)
+    p = v * (1 - s)
+    q = v * (1 - f * s)
+    t = v * (1 - (1 - f) * s)
+    out = np.zeros(h.shape + (3,))
+    for k, (a, b, c) in enumerate([(v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q)]):
+        sel = i == k
+        out[sel, 0], out[sel, 1], out[sel, 2] = a[sel], b[sel], c[sel]
+    return out
+
+
+def _toward(h, target, w):
+    d = ((target - h + 0.5) % 1.0) - 0.5
+    return (h + d * w) % 1.0
+
+
+def modern(img, amount=1.0, outline_fix=True):
+    """Troca de matiz nas sombras e luzes e contorno colorido (tom mais escuro da cor vizinha)."""
+    out = img.copy()
+    a = out[..., 3] > 0
+    if outline_fix:
+        line_cols = [col(LINE)[:3], col(LINE_NIGHT)[:3], col("2a2428")[:3], col("1e1e2a")[:3], col("08080c")[:3]]
+        is_line = np.zeros(a.shape, bool)
+        for c in line_cols:
+            is_line |= (out[..., :3] == c).all(-1)
+        is_line &= a
+        inner = a & ~is_line
+        if inner.any() and is_line.any():
+            _, (iy, ix) = ndi.distance_transform_edt(~inner, return_indices=True)
+            near = out[iy, ix, :3].astype(float)
+            out[..., :3] = np.where(is_line[..., None], (near * 0.42).astype(np.uint8), out[..., :3])
+    rgb = out[..., :3].astype(float) / 255.0
+    h, s, v = _rgb_to_hsv(rgb)
+    luma = rgb @ np.array([0.3, 0.59, 0.11])
+    ws = np.clip((0.5 - luma) / 0.5, 0, 1) * 0.45 * amount
+    wh = np.clip((luma - 0.62) / 0.38, 0, 1) * 0.35 * amount
+    grey = s < 0.08
+    h = np.where(grey & (ws > 0), SHADOW_HUE, np.where(grey & (wh > 0), LIGHT_HUE, h))
+    h = _toward(h, SHADOW_HUE, ws)
+    h = _toward(h, LIGHT_HUE, wh)
+    s = np.clip(np.maximum(s * (1 + 0.35 * ws) - 0.12 * wh, np.where(ws > 0, 0.22 * ws, 0.1 * wh)), 0, 1)
+    v = np.clip(v * (1 + 0.06 * wh) * (1 - 0.04 * ws), 0, 1)
+    new = (_hsv_to_rgb(h, s, v) * 255).round().astype(np.uint8)
+    out[..., :3] = np.where(a[..., None], new, out[..., :3])
+    return out
+
+
+def save(img, path, **kw):
+    pixel.save(modern(img, **kw), path)
+
+
+def save_props(out, props):
+    for name, img in props.items():
+        save(img, os.path.join(out, "props", name + ".png"))
+
+
+def haze(img, color, amount):
+    """Perspectiva aérea: as camadas do fundo somem na cor da névoa."""
+    a = img[..., 3] > 0
+    img[a] = mix(img[a], col(color), amount)
+    return img
 
 # Pedra do templo: arenito claro e quente (dia) e pedra fria (catacumbas).
 SAND = pal("4a3a36", "6a564c", "8c7664", "ac967c", "c8b494", "e0d0b0")
@@ -431,7 +522,7 @@ def ruinas(out, rng):
                        pal("5c6a8c", "6e7e9e", "8292b0", "98a8c2"))[lv]
     zig[rect_mask(160, 90, 74, 8, 86, 26)] = pal("ffe0a0")[0]
     over(m, zig, 600, int(hts[680]) - 70)
-    save(m, os.path.join(out, "bg_2.png"))
+    save(haze(m, "a8b8cc", 0.35), os.path.join(out, "bg_2.png"))
     # --- colinas com floresta e colunas quebradas ---
     x = np.arange(BG_W) / BG_W
     hgt = 300 - (20 * np.sin(2 * math.pi * (2 * x + 0.2)) + 12 * np.sin(2 * math.pi * (5 * x + 0.6)) + 26)
@@ -445,7 +536,7 @@ def ruinas(out, rng):
         a = c[..., 3] > 0
         c[a] = mix(c[a], col("7a90a0"), 0.3)
         over(hills, c, xx, int(hgt[xx % BG_W]) - c.shape[0] + 14)
-    save(hills, os.path.join(out, "bg_3.png"))
+    save(haze(hills, "a0b4c4", 0.22), os.path.join(out, "bg_3.png"))
     # --- colunata em ruínas na frente das copas ---
     near = np.zeros((BG_H, BG_W, 4), np.uint8)
     trees2 = tree_line(rng, 270, pal("1c342c", "284636", "365c3e", "487444", "5e8a4a"), 16, (15, 24), "142420")
@@ -465,7 +556,7 @@ def ruinas(out, rng):
     near[wall] = surface(wall, wp, rng, base=0.55, side=0.0, grain=0.12)[wall]
     stones(near, wall, rng, wp, 18, 7, y0=300)
     near = outline(near, col("2a2428"))
-    save(near, os.path.join(out, "bg_4.png"))
+    save(haze(near, "98aabc", 0.08), os.path.join(out, "bg_4.png"))
     # --- chão ---
     save(flagstones(256, 128, rng, SAND, pal("2e2622", "3e342c", "4c4036"), moss=MOSS), os.path.join(out, "chao.png"))
     from gerar_reino import grass_floor
@@ -672,7 +763,7 @@ def catacumbas(out, rng):
         if y < BG_H - 4:
             m[y:y + 3, x:x + 2] = p[3]
             m[y, x] = p[4]
-    save(m, os.path.join(out, "bg_2.png"))
+    save(haze(m, "2a2a44", 0.25), os.path.join(out, "bg_2.png"))
     # --- arcadas no escuro ---
     far = np.zeros((BG_H, BG_W, 4), np.uint8)
     fp = pal("141420", "1a1a28", "222232", "2a2a3c")
@@ -681,7 +772,7 @@ def catacumbas(out, rng):
         over(far, a, xx, 312 - a.shape[0])
     wall = rect_mask(BG_W, BG_H, 0, 306, BG_W, BG_H)
     far[wall] = surface(wall, fp, rng, base=0.5, side=0.0, grain=0.12)[wall]
-    save(far, os.path.join(out, "bg_3.png"))
+    save(haze(far, "262640", 0.15), os.path.join(out, "bg_3.png"))
     # --- parede com nichos de crânios e tochas ---
     near = np.zeros((BG_H, BG_W, 4), np.uint8)
     xx = 0
@@ -698,7 +789,7 @@ def catacumbas(out, rng):
     near[floor] = surface(floor, pal("141418", "1a1a20", "22222a"), rng, base=0.5, side=0.0, grain=0.2)[floor]
     save(near, os.path.join(out, "bg_4.png"))
     # --- chão ---
-    save(flagstones(256, 128, rng, pal("1e1e26", "282832", "34343e", "40404c", "4e4e5c", "5e5e6e"),
+    save(flagstones(256, 128, rng, pal("262630", "32323e", "40404c", "4e4e5c", "5e5e6e", "70707e"),
                     pal("0c0c10", "121216", "18181e"), moss=pal("1c2a22", "24342a", "2e4030"), size=(28, 14)),
          os.path.join(out, "chao.png"))
     from gerar_reino import earth

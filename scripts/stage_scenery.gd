@@ -46,15 +46,26 @@ const ORDER := ["ruinas", "vila", "terra", "deserto", "natureza", "vulcao", "fer
 const BIOMES := {
 	"ruinas": {
 		"name": "Templo dos Elementos", "element": "Todos", "color": Color("e8d4a8"),
-		"sky": Color("3a5a8a"), "ambient": Color("b0a8a0"), "sun": Color("fff0d0"), "floor": Color(1.0, 1.0, 1.0),
+		"sky": Color("3a5a8a"), "ambient": Color("e4e2f2"), "sun": Color("fff0d0"), "floor": Color(1.0, 1.0, 1.0),
+		"ambient_energy": 0.85, "sun_energy": 0.35,
 		"barrel_tint": Color(1.0, 1.0, 1.0), "floor_px": true,
 		"floor_back": "chao_fundo.png", "curb": "borda.png", "deep_gap": [40.0, 90.0],
+		# Visual moderno: chão e objetos recebem luz (ambiente frio + sol quente), as fontes
+		# de luz tremulam, poeira dourada no ar, raios de sol e névoa no fundo.
+		"floor_shaded": true, "props_shaded": true,
+		"motes": [["ffe2a0", 420, 1.5, 2.0]], "rays": ["fff0c8", 170.0], "fog": ["b8c8d8", 0.45, 650.0, 1500.0],
+		# [cor, energia, alcance, altura da fonte (px da arte), halo, tipo]
+		"lights": {"braseiro": ["ffa040", 1.4, 80.0, 32.0, 40.0, "fogo"], "lanterna": ["ffc870", 0.8, 50.0, 26.0, 26.0, "fogo"],
+			"cristais_cristal": ["d0a8ff", 0.6, 45.0, 14.0, 26.0, "cristal"], "cristais_gelo": ["a8f0ff", 0.6, 45.0, 12.0, 22.0, "cristal"],
+			"cristal_grande": ["d0a8ff", 1.2, 90.0, 50.0, 70.0, "cristal"], "santuario": ["ffc860", 1.8, 140.0, 40.0, 90.0, "fogo"],
+			"altar_fogo": ["ff8a5e", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_agua": ["7eb0ff", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_folha": ["7ee09a", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_vento": ["d8fff0", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_terra": ["ffc070", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_metal": ["d0d8ff", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_cristal": ["d0a8ff", 0.9, 60.0, 46.0, 34.0, "cristal"], "altar_gelo": ["a8f0ff", 0.9, 60.0, 46.0, 34.0, "cristal"],
+			"estatua_fogo": ["ff8a5e", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_agua": ["7eb0ff", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_folha": ["7ee09a", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_vento": ["d8fff0", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_terra": ["ffc070", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_metal": ["d0d8ff", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_cristal": ["d0a8ff", 0.6, 50.0, 87.0, 24.0, "cristal"], "estatua_gelo": ["a8f0ff", 0.6, 50.0, 87.0, 24.0, "cristal"]},
 		"sections": ["Escadaria em ruínas", "Colunata", "Santuário dos elementos"],
 		"back": [["coluna1", 1.0, 1.0], ["coluna2", 1.0, 1.0], ["coluna3", 1.0, 1.0], ["tambor", 1.0, 1.0],
 			["entulho", 1.0, 1.0], ["entulho2", 1.0, 1.0], ["urna", 1.0, 1.0], ["urna2", 1.0, 1.0],
-			["estela", 1.0, 1.0], ["estela2", 1.0, 1.0], ["lanterna", 1.0, 1.0], ["cabeca_caida", 1.0, 1.0],
+			["estela", 1.0, 1.0], ["estela2", 1.0, 1.0], ["lanterna", 1.0, 1.0],
 			["braseiro", 1.0, 1.0], ["cristais_cristal", 1.0, 1.0], ["cristais_gelo", 1.0, 1.0],
-			["moita", 0.9, 1.0], ["moita_flor", 0.9, 1.0], ["altar_fogo", 1.0, 1.0], ["altar_agua", 1.0, 1.0],
+			["moita", 0.9, 1.0], ["moita_flor", 0.9, 1.0], ["braseiro", 1.0, 1.0], ["altar_fogo", 1.0, 1.0], ["altar_agua", 1.0, 1.0],
 			["altar_folha", 1.0, 1.0], ["altar_vento", 1.0, 1.0], ["altar_terra", 1.0, 1.0], ["altar_metal", 1.0, 1.0],
 			["altar_cristal", 1.0, 1.0], ["altar_gelo", 1.0, 1.0]],
 		"deep": [["colunata", 1.0, 1.0], ["colunata2", 1.0, 1.0], ["carvalho1", 0.95, 1.05], ["carvalho2", 0.95, 1.05],
@@ -182,10 +193,14 @@ static func config() -> Dictionary:
 	var cfg := {
 		"dir": DIR + biome + "/", "bg": "bg_%d.png", "floor": "chao.png", "floor_tint": b["floor"],
 		"floor_shaded": b.get("floor_shaded", false), "sky": b["sky"], "ambient": b["ambient"],
-		"ambient_energy": 0.8, "sun": b["sun"], "sun_energy": 0.9, "seed": 2026,
+		"ambient_energy": b.get("ambient_energy", 0.8), "sun": b["sun"], "sun_energy": b.get("sun_energy", 0.9), "seed": 2026,
 		"back_row": b["back"], "deep_row": b["deep"], "front_row": b["front"], "deep_gap": b.get("deep_gap", [70.0, 140.0]),
 		"floor_px": b.get("floor_px", false), "floor_back": b.get("floor_back", ""), "curb": b.get("curb", ""),
 		"landmarks": b.get("landmarks", []),
+		# Visual moderno (SceneryFx): luzes por objeto, poeira, raios de sol, névoa e objetos
+		# que recebem a luz das tochas.
+		"lights": b.get("lights", {}), "motes": b.get("motes", []), "rays": b.get("rays", []),
+		"props_shaded": b.get("props_shaded", false), "fog": b.get("fog", []),
 	}
 	if _phase_art():
 		cfg.merge(Fases.scenery(), true)
@@ -205,17 +220,28 @@ static func breakable_art(kind: String) -> Texture2D:
 static var _textures := {}
 ## Cenário da fase em jogo (calculado no build).
 static var _cfg := {}
+## Luzes, halos e partículas do cenário em jogo.
+static var _fx: SceneryFx
 
 
 static func build(view: Node3D) -> void:
 	_textures.clear()
+	_shadow_material = null
 	_cfg = config()
 	var root := Node3D.new()
 	root.name = "Scenery"
 	view.add_child(root)
+	_fx = SceneryFx.new()
+	_fx.name = "Fx"
+	root.add_child(_fx)
 	var left := -MARGIN
 	var right := Stage.STAGE_LENGTH + MARGIN
 	_floor(root, left, right)
+	var rays: Array = _cfg["rays"]
+	if not rays.is_empty():
+		_fx.add_rays(left, right, FLOOR_BACK - 150.0, Color(rays[0]), float(rays[1]))
+	for m: Array in _cfg["motes"]:
+		_fx.add_motes(left, right, FLOOR_BACK - 200.0, FLOOR_FRONT + 40.0, Color(m[0]), int(m[1]), float(m[2]), float(m[3]))
 	_background(root, left, right)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = _cfg["seed"]
@@ -247,6 +273,21 @@ static func _floor(root: Node3D, left: float, right: float) -> void:
 
 ## Uma faixa de chão de z_far a z_near, com a textura repetida.
 static func _floor_strip(root: Node3D, file: String, left: float, right: float, z_far: float, z_near: float,
+		lift: float, one_row := false) -> void:
+	# Chão que recebe luz das tochas: em pedaços, para cada pedaço ter poucas luzes
+	# (o renderizador Compatibility limita as luzes por objeto). Cada pedaço tem a
+	# largura da textura, então a emenda não aparece.
+	if _cfg["floor_shaded"] and _cfg["floor_px"] and not _cfg["lights"].is_empty():
+		var step: float = _texture(file).get_width()
+		var x := left
+		while x < right:
+			_floor_piece(root, file, x, minf(x + step, right), z_far, z_near, lift, one_row)
+			x += step
+		return
+	_floor_piece(root, file, left, right, z_far, z_near, lift, one_row)
+
+
+static func _floor_piece(root: Node3D, file: String, left: float, right: float, z_far: float, z_near: float,
 		lift: float, one_row := false) -> void:
 	var width := right - left
 	var depth := z_near - z_far
@@ -343,11 +384,45 @@ static func _prop(root: Node3D, name: String, feet: Vector3, scale: float, flip:
 	sprite.texture = _texture("props/%s.png" % name)
 	sprite.pixel_size = scale
 	sprite.flip_h = flip
-	sprite.shaded = false
+	sprite.shaded = _cfg.get("props_shaded", false)
+	var lights: Dictionary = _cfg.get("lights", {})
+	if lights.has(name) and _fx != null:
+		# [cor, energia, alcance, altura da fonte em px da arte, tamanho do halo, tipo]
+		var l: Array = lights[name]
+		_fx.add_source(feet + Vector3(0.0, float(l[3]) * scale, 0.0), Color(l[0]), float(l[1]), float(l[2]),
+			l[5] if l.size() > 5 else "fogo", float(l[4]) * scale)
 	sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
 	sprite.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	sprite.position = feet + Vector3(0.0, sprite.texture.get_height() * scale / 2.0 - 1.0, 0.0)
 	root.add_child(sprite)
+	if sprite.shaded:
+		_contact_shadow(root, feet, sprite.texture.get_width() * scale)
+
+
+static var _shadow_material: StandardMaterial3D
+## Sombra de contato macia no chão embaixo do objeto (o objeto "assenta" no chão).
+static func _contact_shadow(root: Node3D, feet: Vector3, width: float) -> void:
+	if _shadow_material == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0.05, 0.03, 0.1, 0.45))
+		g.set_color(1, Color(0.05, 0.03, 0.1, 0.0))
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(0.5, 0.0)
+		_shadow_material = StandardMaterial3D.new()
+		_shadow_material.albedo_texture = tex
+		_shadow_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_shadow_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var quad := PlaneMesh.new()
+	quad.size = Vector2(width * 1.1, maxf(10.0, width * 0.35))
+	var mesh := MeshInstance3D.new()
+	mesh.mesh = quad
+	mesh.material_override = _shadow_material
+	mesh.position = feet + Vector3(width * 0.08, 0.3, 2.0)
+	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mesh)
 
 
 static func _texture(file: String) -> Texture2D:

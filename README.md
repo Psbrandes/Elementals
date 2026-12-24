@@ -123,6 +123,12 @@ no estilo dos heróis (fantasia, sombreado de cima à esquerda, contorno escuro 
 | 1 | Templo dos Elementos, manhã dourada (`biomas/ruinas/`) | Escadaria em ruínas, Colunata, Santuário dos elementos | piso de lajes rachadas com degrau e grama atrás, colunas quebradas e pórticos com trepadeira, os altares dos 8 elementos com cristais flutuando, estátuas dos 8 guardiões ao longo da fase, obeliscos com runas, urnas, estelas, cabeça de estátua caída e o santuário com a luz dos elementos atrás da arena do Ferrugem; ao fundo colunata em ruínas, colinas e a pirâmide do templo nas montanhas |
 | 2 | Cemitério de Ferro, as catacumbas embaixo do templo (`biomas/catacumbas/`) | Entrada das catacumbas, Galeria dos ossos, Cripta do rei | paredes com nichos de crânios, arcos, pilares com correntes, sarcófagos de cavaleiros, velas, tochas, armaduras e espadas enferrujadas, cristais que brilham no escuro, armaduras gigantes ajoelhadas e a porta selada do rei atrás da arena da Corrosão |
 
+**Visual moderno** (o mesmo estilo dos heróis novos): arte sem pontilhado, com troca de matiz (sombra azul-roxa,
+luz amarela quente) e contorno no tom mais escuro da própria cor; névoa de profundidade nas camadas do fundo; chão
+e objetos recebem luz, com tochas, braseiros, velas, altares e cristais iluminando em volta e tremulando
+(`scripts/scenery_fx.gd`); halos de brilho, raios de sol, poeira dourada (ruínas), almas e brasas (catacumbas) e
+sombra de contato embaixo de cada objeto. As luzes e efeitos ficam nas chaves `lights`, `motes`, `rays` e `fog`.
+
 Os marcos (estátuas, santuário, porta selada, armaduras gigantes) ficam em pontos fixos da fase (chave `landmarks`);
 o resto é sorteado com semente fixa. Para mudar a arte, edite o gerador e rode `python3 tools/gerar_templo.py`.
 A vila medieval (Reino de Pedravale, `tools/gerar_reino.py`) fica como opção na seleção.
