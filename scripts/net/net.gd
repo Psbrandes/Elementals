@@ -314,7 +314,7 @@ func host_after_stage(cleared: bool, section: int) -> void:
 
 
 @rpc("authority", "reliable", "call_local")
-func _goto(scene: String, section: int, gen: int, state: Dictionary, biome := "ferro_velho") -> void:
+func _goto(scene: String, section: int, gen: int, state: Dictionary, biome := "ruinas") -> void:
 	lobby = state
 	# O cenário da fase é o do host.
 	if StageScenery.BIOMES.has(biome):

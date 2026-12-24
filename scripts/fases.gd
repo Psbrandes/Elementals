@@ -2,24 +2,24 @@ class_name Fases
 ## As fases do jogo. Cada fase é uma linha de dados: nome, músicas, seções (ondas,
 ## travas, emboscadas e objetos, no mesmo formato de Stage.SECTIONS) e o cenário.
 ##
-## A fase 1 (Bairro do Porto) continua em Stage.SECTIONS. A fase 2 (Cemitério de
+## A fase 1 (Templo dos Elementos) continua em Stage.SECTIONS. A fase 2 (Cemitério de
 ## Ferro) fica aqui.
 ##
 ## TROCAR O CENÁRIO DE UMA FASE: a chave "scenery" diz de onde vem a arte do 3D
-## quando o cenário escolhido na seleção é o padrão (ferro-velho). Nos biomas
-## elementais (Shift/I na seleção) vale a arte do bioma em todas as fases.
-## Hoje a fase 2 usa o ferro-velho do pacote atual na versão noturna, como
-## provisório. Para usar outra arte:
-##   1. Copie as imagens para uma pasta, por exemplo assets/scenery/fase2/:
-##      4 camadas de fundo (a 1ª é a mais longe), o chão (ladrilho que repete) e os
-##      objetos soltos em props/.
-##   2. Troque "dir", "bg" (nome das camadas, com %d no número), "floor" e as
-##      listas de objetos ("back_row", "deep_row", "front_row") abaixo.
+## quando o cenário escolhido na seleção é o padrão (o templo). Nos outros biomas
+## (Shift/I na seleção) vale a arte do bioma em todas as fases.
+## A fase 1 usa as ruínas (o próprio bioma "ruinas") e a fase 2 as catacumbas
+## (assets/scenery/biomas/catacumbas/, de tools/gerar_templo.py). Para usar outra arte:
+##   1. Copie as imagens para uma pasta, por exemplo assets/scenery/fase3/:
+##      as camadas do horizonte (as de "layers" em StageScenery, ruinas), o chão
+##      (ladrilho que repete) e os objetos soltos em props/.
+##   2. Troque "dir", "floor" e as listas de objetos ("back_row", "deep_row",
+##      "front_row", "landmarks") abaixo. "layers" troca as camadas de parallax.
 ##   3. Ajuste "sky" (cor do céu atrás de tudo), "ambient" e "sun" (luzes) para
 ##      combinar com a arte nova.
-## Qualquer chave que faltar usa o ferro-velho (StageScenery.config()).
+## Qualquer chave que faltar usa as ruínas (StageScenery.config()).
 
-## Fase que está sendo jogada (1 = Bairro do Porto). A seleção e o "Próxima fase"
+## Fase que está sendo jogada (1 = Templo dos Elementos). A seleção e o "Próxima fase"
 ## da vitória mudam este número antes de abrir a cena da fase.
 static var current := 1
 ## Pontos e vidas que passam de uma fase para a outra (vazio = começo novo).
@@ -27,7 +27,7 @@ static var carry := {}
 
 const FASE_2_SECTIONS := [
 	{
-		"title": "Portão do ferro-velho", "start": 0.0,
+		"title": "Entrada das catacumbas", "start": 0.0,
 		"locks": [
 			# A Sombra aparece sozinha logo depois do aquecimento.
 			{"x": 288.0, "waves": [["capanga", "brigao", "capanga"], ["sombra"]]},
@@ -44,7 +44,7 @@ const FASE_2_SECTIONS := [
 		],
 	},
 	{
-		"title": "Pilhas de sucata", "start": 1152.0,
+		"title": "Galeria dos ossos", "start": 1152.0,
 		"locks": [
 			# A Curandeira entra atrás de um Brutamontes: a lição é derrubar ela primeiro.
 			{"x": 1344.0, "overlap": 1, "waves": [["brutamontes", "curandeira"], ["capanga", "brigao", "faca"]]},
@@ -64,7 +64,7 @@ const FASE_2_SECTIONS := [
 		],
 	},
 	{
-		"title": "Prensa enferrujada", "start": 2304.0,
+		"title": "Cripta do rei", "start": 2304.0,
 		"locks": [
 			{"x": 2400.0, "overlap": 1, "waves": [["sombra", "sombra", "brigao"],
 				["curandeira", "brutamontes", "piromante"]]},
@@ -81,21 +81,46 @@ const FASE_2_SECTIONS := [
 
 ## Uma entrada por fase. "music" e "boss_music" são nomes em assets/audio/music.
 const LIST := [
-	{"name": "Bairro do Porto", "music": "fase", "boss_music": "chefe", "sections": "stage",
+	{"name": "Templo dos Elementos", "music": "fase", "boss_music": "chefe", "sections": "stage",
 		"scenery": {}},
 	{"name": "Cemitério de Ferro", "music": "fase", "boss_music": "chefe", "sections": FASE_2_SECTIONS,
-		# Provisório: o mesmo ferro-velho, à noite. Troque aqui pelos assets novos.
+		# O cemitério dos cavaleiros de ferro, na entrada das catacumbas, ao anoitecer:
+		# o mesmo horizonte em camadas da fase 1 com o sol se pondo (tools/gerar_templo.py).
 		"scenery": {
-			"dir": "res://assets/scenery/biomas/ferro_velho/",
-			"bg": "bg_noite_%d.png",
+			"dir": "res://assets/scenery/biomas/catacumbas/",
 			"floor": "chao.png",
-			"floor_tint": Color(0.55, 0.52, 0.62),
-			"sky": Color("282642"),
-			"ambient": Color("6a6aa8"),
-			"ambient_energy": 0.7,
-			"sun": Color("ffb27a"),
-			"sun_energy": 0.75,
+			"floor_back": "chao_fundo.png",
+			"curb": "borda.png",
+			"floor_tint": Color(1.0, 1.0, 1.0),
+			"sky": Color("141432"),
+			# Escuro azulado: quem ilumina são as tochas, as velas e os cristais.
+			"ambient": Color("8a8ac8"),
+			"ambient_energy": 0.82,
+			"sun": Color("8090ff"),
+			"sun_energy": 0.12,
 			"seed": 4242,
+			"motes": [["8aa8ff", 300, 2.0, 2.0], ["ff9a48", 140, 7.0, 1.4]],
+			"rays": [],
+			"fog": ["2a2040", 0.5, 600.0, 1300.0],
+			"birds": ["passaros.png", -1100.0, 4],
+			"lights": {"tocha": ["ffa040", 1.8, 110.0, 42.0, 44.0, "fogo"], "velas": ["ffc060", 0.8, 50.0, 10.0, 30.0, "fogo"],
+				"velas2": ["ffc060", 0.7, 45.0, 9.0, 26.0, "fogo"], "cristais_cristal": ["d0a8ff", 0.8, 55.0, 14.0, 28.0, "cristal"],
+				"cristais_gelo": ["a8f0ff", 0.8, 55.0, 12.0, 24.0, "cristal"], "cristais_fogo": ["ff8a5e", 0.8, 55.0, 11.0, 22.0, "cristal"],
+				"armadura_gigante": ["ff5020", 0.5, 35.0, 86.0, 14.0, "cristal"], "porta_selada": ["c0a0ff", 0.9, 120.0, 60.0, 0.0, "cristal"],
+				"estatua_metal": ["d0d8ff", 0.5, 45.0, 87.0, 22.0, "cristal"], "estatua_terra": ["ffc070", 0.5, 45.0, 87.0, 22.0, "cristal"]},
+			"back_row": [["sarcofago", 1.0, 1.0], ["sarcofago2", 1.0, 1.0], ["velas", 1.0, 1.0], ["velas2", 1.0, 1.0],
+				["cranios", 1.0, 1.0], ["tocha", 1.0, 1.0], ["urna", 1.0, 1.0], ["coluna1", 1.0, 1.0], ["coluna2", 1.0, 1.0],
+				["entulho", 1.0, 1.0], ["armaduras", 1.0, 1.0], ["tocha", 1.0, 1.0], ["tocha", 1.0, 1.0], ["velas", 1.0, 1.0], ["elmo", 1.0, 1.0], ["espada1", 1.0, 1.0],
+				["espada2", 1.0, 1.0], ["escudo", 1.0, 1.0], ["escudo_redondo", 1.0, 1.0], ["cristais_cristal", 1.0, 1.0],
+				["cristais_gelo", 1.0, 1.0], ["cristais_fogo", 1.0, 1.0]],
+			# Beira do penhasco: muro baixo com nichos de crânios, lápides e espadas fincadas.
+			"deep_row": [["muro", 1.0, 1.0], ["lapide1", 1.0, 1.0], ["muro2", 1.0, 1.0], ["lapide2", 1.0, 1.0],
+				["espada1", 1.0, 1.0], ["muro", 1.0, 1.0], ["coluna2", 1.0, 1.0], ["lapide1", 1.0, 1.0]],
+			"front_row": ["ossos", "pedrinhas", "elmo_peq", "cranio"],
+			"deep_gap": [6.0, 36.0],
+			"landmarks": [["arco", 150.0, -10.0, 1.0], ["estatua_metal", 560.0, 0.0, 1.0], ["armadura_gigante", 1150.0, 0.0, 1.0],
+				["estatua_terra", 1700.0, 0.0, 1.0], ["armadura_gigante", 2240.0, 0.0, 1.0],
+				["estatua_metal", 2700.0, 0.0, 1.0], ["porta_selada", 2930.0, -20.0, 1.0], ["estatua_terra", 3160.0, 0.0, 1.0]],
 		}},
 ]
 

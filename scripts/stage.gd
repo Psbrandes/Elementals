@@ -1,6 +1,6 @@
 class_name Stage
 extends Node2D
-## Fase 1, Bairro do Porto (GDD seção 6): três seções com scroll lateral e trava
+## Fase 1, Templo dos Elementos (GDD seção 6): três seções com scroll lateral e trava
 ## de câmera. Cada trava solta suas ondas, uma depois da outra; quando a última
 ## cai, aparece o "GO" e a câmera volta a seguir o jogador. O chefe Ferrugem
 ## fecha a terceira seção.
@@ -80,7 +80,7 @@ const LIFE_BONUS_PER_POINT := 100
 ## comida vem logo depois dos encontros mais duros.
 const SECTIONS := [
 	{
-		"title": "Rua do cais", "start": 0.0,
+		"title": "Escadaria em ruínas", "start": 0.0,
 		"locks": [
 			{"x": 288.0, "waves": [["capanga", "capanga"], ["capanga", "capanga", "capanga"]]},
 			{"x": 768.0, "overlap": 1, "waves": [["capanga", "faca", "capanga"], ["escudeiro", "capanga"]]},
@@ -96,7 +96,7 @@ const SECTIONS := [
 		],
 	},
 	{
-		"title": "Armazém", "start": 1152.0,
+		"title": "Colunata", "start": 1152.0,
 		"locks": [
 			{"x": 1344.0, "overlap": 1, "waves": [["brutamontes", "capanga", "capanga"], ["piromante", "capanga"]]},
 			{"x": 1632.0, "waves": [["fundeiro", "fundeiro", "capanga", "brigao"]]},
@@ -116,7 +116,7 @@ const SECTIONS := [
 		],
 	},
 	{
-		"title": "Pátio do porto", "start": 2304.0,
+		"title": "Santuário dos elementos", "start": 2304.0,
 		"locks": [
 			{"x": 2400.0, "overlap": 1, "waves": [["capanga", "brigao", "capanga", "faca"], ["guardiao_gelo"],
 				["piromante", "escudeiro", "brigao"]]},

@@ -231,7 +231,7 @@ func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = CAMERA_FOV
 	camera.rotation_degrees = Vector3(-CAMERA_PITCH, 0.0, 0.0)
-	camera.far = 4000.0
+	camera.far = 30000.0
 	camera.near = 10.0
 	add_child(camera)
 	camera.make_current()
@@ -244,6 +244,18 @@ func _build_lights() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = StageScenery.setting("ambient")
 	env.ambient_light_energy = StageScenery.setting("ambient_energy")
+	# Névoa de profundidade (perspectiva aérea): só o fundo some na cor dela; quem
+	# luta fica mais perto que fog_depth_begin e não é tocado.
+	var fog: Array = StageScenery.setting("fog")
+	if not fog.is_empty():
+		env.fog_enabled = true
+		env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_light_color = Color(fog[0])
+		env.fog_density = float(fog[1])
+		env.fog_depth_begin = float(fog[2])
+		env.fog_depth_end = float(fog[3])
+		env.fog_depth_curve = 1.0
+		env.fog_sky_affect = 0.0
 	var world_env := WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)

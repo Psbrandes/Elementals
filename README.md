@@ -2,7 +2,7 @@
 
 Beat 'em up 2.5D em pixel art no estilo dos 16 bits (Streets of Rage 2, Golden Axe II, TMNT: The Hyperstone Heist), feito em Godot 4 com GDScript.
 
-O projeto já tem a **fase 1 jogável do começo ao fim** (Bairro do Porto, com o chefe Ferrugem) e **7 heróis jogáveis com arte de verdade** (pacotes Elementals, de chierit; o Guardião de Gelo, do pacote Boss: Frost Guardian, é inimigo). Inimigos e chefe usam pacotes da CraftPix (samurais, demônio e bruxa). O cenário padrão é o ferro-velho (CraftPix), e há mais 4 versões elementais com arte original (Terra, Deserto, Natureza e Vulcão), escolhidas na seleção. Os itens ainda são formas simples coloridas.
+O projeto já tem a **fase 1 jogável do começo ao fim** (Templo dos Elementos, com o chefe Ferrugem) e **7 heróis jogáveis com arte de verdade** (pacotes Elementals, de chierit; o Guardião de Gelo, do pacote Boss: Frost Guardian, é inimigo). Inimigos e chefe usam pacotes da CraftPix (samurais, demônio e bruxa). O cenário padrão é o Templo dos Elementos em ruínas, com arte original de fantasia (ruínas a céu aberto na fase 1, catacumbas na fase 2), e há mais a vila medieval, 4 versões elementais (Terra, Deserto, Natureza e Vulcão) e o ferro-velho antigo (CraftPix), escolhidos na seleção. Os itens ainda são formas simples coloridas.
 
 **Estilo 2.5D.** O cenário é 3D, visto por uma câmera em perspectiva que acompanha o scroll, e os heróis são os sprites 2D da pixel art, desenhados de frente para a câmera (billboards). A imagem 3D é renderizada em 384x216 e ampliada, então o cenário também fica pixelado. Toda a lógica (movimento, golpes, profundidade) continua em 2D; o 3D só espelha o que acontece nela.
 
@@ -115,8 +115,26 @@ Cada inimigo tem um elemento. Golpe de herói do elemento fraco tira 1,5x e apar
 
 **Cenários**
 
-O padrão é o ferro-velho original (pacote Dump Vector Tileset, CraftPix). Também dá para jogar em 4 cenários
-elementais com arte gerada em código por `tools/gerar_cenarios.py` (provisória: a arte deles vai ser trocada).
+O padrão é o **Templo dos Elementos em ruínas**, com arte original gerada em código por `tools/gerar_templo.py`
+no estilo dos heróis (fantasia, sombreado de cima à esquerda, contorno escuro quente):
+
+| Fase | Cenário | Seções | Destaques |
+|---|---|---|---|
+| 1 | Templo dos Elementos, manhã dourada (`biomas/ruinas/`) | Escadaria em ruínas, Colunata, Santuário dos elementos | piso de lajes rachadas com degrau e grama atrás, colunas quebradas e pórticos com trepadeira, os altares dos 8 elementos com cristais flutuando, estátuas dos 8 guardiões ao longo da fase, obeliscos com runas, urnas, estelas, cabeça de estátua caída e o santuário com a luz dos elementos atrás da arena do Ferrugem; ao fundo colunata em ruínas, colinas e a pirâmide do templo nas montanhas |
+| 2 | Cemitério de Ferro, as catacumbas embaixo do templo (`biomas/catacumbas/`) | Entrada das catacumbas, Galeria dos ossos, Cripta do rei | paredes com nichos de crânios, arcos, pilares com correntes, sarcófagos de cavaleiros, velas, tochas, armaduras e espadas enferrujadas, cristais que brilham no escuro, armaduras gigantes ajoelhadas e a porta selada do rei atrás da arena da Corrosão |
+
+**Visual moderno** (o mesmo estilo dos heróis novos): arte sem pontilhado, com troca de matiz (sombra azul-roxa,
+luz amarela quente) e contorno no tom mais escuro da própria cor; névoa de profundidade nas camadas do fundo; chão
+e objetos recebem luz, com tochas, braseiros, velas, altares e cristais iluminando em volta e tremulando
+(`scripts/scenery_fx.gd`); halos de brilho, raios de sol, poeira dourada (ruínas), almas e brasas (catacumbas) e
+sombra de contato embaixo de cada objeto. As luzes e efeitos ficam nas chaves `lights`, `motes`, `rays` e `fog`.
+
+Os marcos (estátuas, santuário, porta selada, armaduras gigantes) ficam em pontos fixos da fase (chave `landmarks`);
+o resto é sorteado com semente fixa. Para mudar a arte, edite o gerador e rode `python3 tools/gerar_templo.py`.
+A vila medieval (Reino de Pedravale, `tools/gerar_reino.py`) fica como opção na seleção.
+
+Também dá para jogar em 4 cenários elementais com arte gerada em código por `tools/gerar_cenarios.py` e no ferro-velho
+antigo (pacote Dump Vector Tileset, CraftPix).
 Cada cenário fica em `assets/scenery/biomas/<id>/` (`bg_1..4.png`, `chao.png`, `barril.png`, `caixa.png`, `props/`)
 e é descrito na tabela `BIOMES` de `scripts/stage_scenery.gd`; para pôr arte nova, troque os arquivos da pasta
 e a lista de objetos do bioma. Na seleção de personagem, **Shift ou I (RB/LB no controle) troca o cenário** (L fica para a dificuldade);
@@ -157,14 +175,14 @@ e "Windows" (um `.exe` só, com co-op online). Veja `COMO-PUBLICAR-NO-ITCH.md`.
 
 **Fase 2: Cemitério de Ferro** (`scripts/fases.gd`)
 - Escolha no título (linha **Fase**, setas para os lados) ou no fim da fase 1 com **Próxima fase** (os pontos e as vidas passam junto). Online, por enquanto, só a fase 1.
-- Três seções (Portão do ferro-velho, Pilhas de sucata, Prensa enferrujada), 13 ondas em 6 travas e 2 emboscadas. A Sombra aparece sozinha na primeira trava e a Curandeira atrás de um Brutamontes.
+- Três seções (Entrada das catacumbas, Galeria dos ossos, Cripta do rei), 13 ondas em 6 travas e 2 emboscadas. A Sombra aparece sozinha na primeira trava e a Curandeira atrás de um Brutamontes.
 - **Sombra** (34, Sombra; fraca contra Fogo e Cristal): luta como o Faca e tem o Passo Sombrio: some piscando (dá para acertar e cancelar), fica invisível e intocável, e reaparece nas costas do herói com um corte de "!" de 16 quadros.
 - **Curandeira** (40, Água; fraca contra Folha e Terra): fica longe e reza brilhando em verde ("CURA..."); no fim, quem está ferido perto dela recupera 20 de vida. Um golpe na reza cancela a cura. Não cura chefe. Encurralada, dá um jato d'água que empurra.
 - **Chefe Corrosão, a Lâmina Enferrujada** (340, Metal; fraca contra Fogo e Terra), três fases:
   - Fase 1 (armadura): corte duplo (o 2º derruba), lâmina giratória que vai e volta na faixa dela (mude de faixa ou pule) e guarda: segura golpes de frente que não derrubam e revida no 2º bloqueio. Quebra a guarda: golpe que derruba, pelas costas, pulando ou com a fraqueza.
   - Fase 2 (50%): sem armadura e mais rápida; investida cortante que mira a faixa do herói e marca no chão onde vai parar.
   - Fase 3 (25%, "FÚRIA!"): chama duas Sombras, ganha a chuva de lâminas (três lâminas em arco, no herói e dos lados) e o corte duplo emenda nela.
-- **Cenário provisório:** o ferro-velho à noite. Para trocar pela arte nova, veja o comentário no topo de `scripts/fases.gd` (pasta, camadas, chão, objetos, céu e luzes ficam na chave `scenery` da fase).
+- **Cenário:** as catacumbas embaixo do templo (`assets/scenery/biomas/catacumbas/`). Para trocar a arte, veja o comentário no topo de `scripts/fases.gd` (pasta, camadas, chão, objetos, marcos, céu e luzes ficam na chave `scenery` da fase).
 
 ## Sensação do combate e combos (versão 2)
 
@@ -299,7 +317,7 @@ Na lógica, `position.y` é a profundidade (onde ficam os pés) e a altura do pu
 | Fundeiro | Samurai Arqueiro | atira flechas de longe |
 | Ferrugem (chefe) | Bruxa | soco de pedra e pisada mágica |
 
-A arte, a escala e a tinta de cada um ficam no `.tres` em `data/enemies` (grupo "Arte"). O cenário é escolhido entre 4 biomas elementais (veja a seção Cenários): as 4 camadas do fundo ficam em painéis a distâncias diferentes, o chão tem a textura do bioma e os objetos ficam em pé no chão, em `scripts/stage_scenery.gd`. Créditos e licenças em `assets/characters/CREDITS.md`.
+A arte, a escala e a tinta de cada um ficam no `.tres` em `data/enemies` (grupo "Arte"). O cenário padrão é o reino, e dá para escolher outros na seleção (veja a seção Cenários): as 4 camadas do fundo ficam em painéis a distâncias diferentes, o chão tem a textura do bioma e os objetos ficam em pé no chão, em `scripts/stage_scenery.gd`. Créditos e licenças em `assets/characters/CREDITS.md`.
 
 ## Som e música
 
