@@ -1,8 +1,8 @@
 {
  "crystal_mauler": {
   "anchor": [
-   59,
-   92
+   46,
+   61
   ],
   "anims": {
    "air_atk": {
@@ -55,12 +55,12 @@
     "frames": 6
    }
   },
-  "columns": 10,
+  "columns": 14,
   "frame_size": [
-   201,
-   92
+   137,
+   72
   ],
-  "height": 39
+  "height": 49
  },
  "demon": {
   "anchor": [
@@ -96,7 +96,7 @@
  "fire_knight": {
   "anchor": [
    45,
-   105
+   74
   ],
   "anims": {
    "air_atk": {
@@ -149,12 +149,12 @@
     "frames": 6
    }
   },
-  "columns": 12,
+  "columns": 13,
   "frame_size": [
-   167,
-   106
+   147,
+   88
   ],
-  "height": 44
+  "height": 50
  },
  "frost_guardian": {
   "anchor": [
@@ -189,8 +189,8 @@
  },
  "ground_monk": {
   "anchor": [
-   45,
-   57
+   41,
+   56
   ],
   "anims": {
    "air_atk": {
@@ -243,17 +243,17 @@
     "frames": 6
    }
   },
-  "columns": 14,
+  "columns": 15,
   "frame_size": [
-   139,
-   61
+   129,
+   67
   ],
-  "height": 35
+  "height": 43
  },
  "leaf_ranger": {
   "anchor": [
-   47,
-   101
+   45,
+   50
   ],
   "anims": {
    "air_atk": {
@@ -306,17 +306,17 @@
     "frames": 6
    }
   },
-  "columns": 10,
+  "columns": 12,
   "frame_size": [
-   195,
-   101
+   167,
+   66
   ],
-  "height": 44
+  "height": 48
  },
  "metal_bladekeeper": {
   "anchor": [
-   82,
-   60
+   49,
+   64
   ],
   "anims": {
    "air_atk": {
@@ -369,12 +369,12 @@
     "frames": 6
    }
   },
-  "columns": 10,
+  "columns": 22,
   "frame_size": [
-   189,
-   60
+   92,
+   79
   ],
-  "height": 42
+  "height": 49
  },
  "samurai": {
   "anchor": [
@@ -500,8 +500,8 @@
  },
  "water_priestess": {
   "anchor": [
-   30,
-   89
+   44,
+   71
   ],
   "anims": {
    "air_atk": {
@@ -556,15 +556,15 @@
   },
   "columns": 14,
   "frame_size": [
-   138,
-   89
+   145,
+   79
   ],
-  "height": 38
+  "height": 47
  },
  "wind_hashashin": {
   "anchor": [
-   97,
-   111
+   44,
+   61
   ],
   "anims": {
    "air_atk": {
@@ -617,12 +617,12 @@
     "frames": 6
    }
   },
-  "columns": 9,
+  "columns": 15,
   "frame_size": [
-   209,
-   112
+   130,
+   77
   ],
-  "height": 37
+  "height": 45
  },
  "witch": {
   "anchor": [

@@ -20,7 +20,8 @@ const CONTROLS := [
 	["Pausa", "Esc, P ou Start"],
 ]
 const CREDITS := [
-	["Heróis", "Elementals e Frost Guardian, de chierit (CC-BY 4.0)"],
+	["Heróis", "Arte original do projeto (CC0)"],
+	["Guardião de Gelo", "Frost Guardian, de chierit (CC-BY 4.0)"],
 	["Inimigos e cenário", "CraftPix"],
 	["Música da fase, chefe e título", "xDeviruchi (CC-BY-SA 4.0)"],
 	["Efeitos de combate", "400 Sounds Pack (Chequered Ink) e Pixabay"],
@@ -148,7 +149,7 @@ func _draw() -> void:
 			_draw_table("CONTROLES", CONTROLS, 200.0)
 		"creditos":
 			_draw_table("CRÉDITOS", CREDITS, 120.0)
-	UiDraw.text_center(self, "Heróis por chierit (CC-BY 4.0)   Música por xDeviruchi   Sons originais CC0",
+	UiDraw.text_center(self, "Guardião de Gelo por chierit (CC-BY 4.0)   Música por xDeviruchi   Sons originais CC0",
 		Vector2(cx, size.y - 3.0), 6, Color(1, 1, 1, 0.4), false)
 	var fade := 1.0 - minf(float(_frame) / FADE_FRAMES, 1.0)
 	if _leaving > 0:

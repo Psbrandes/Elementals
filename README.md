@@ -2,7 +2,7 @@
 
 Beat 'em up 2.5D em pixel art no estilo dos 16 bits (Streets of Rage 2, Golden Axe II, TMNT: The Hyperstone Heist), feito em Godot 4 com GDScript.
 
-O projeto já tem a **fase 1 jogável do começo ao fim** (Bairro do Porto, com o chefe Ferrugem) e **7 heróis jogáveis com arte de verdade** (pacotes Elementals, de chierit; o Guardião de Gelo, do pacote Boss: Frost Guardian, é inimigo). Inimigos e chefe usam pacotes da CraftPix (samurais, demônio e bruxa). O cenário padrão é o ferro-velho (CraftPix), e há mais 4 versões elementais com arte original (Terra, Deserto, Natureza e Vulcão), escolhidas na seleção. Os itens ainda são formas simples coloridas.
+O projeto já tem a **fase 1 jogável do começo ao fim** (Bairro do Porto, com o chefe Ferrugem) e **7 heróis jogáveis com arte original** (desenhada por código em `tools/gerar_herois.py`, com luz de borda na cor do elemento, rastro nos golpes e efeito próprio em cada especial; o Guardião de Gelo, do pacote Boss: Frost Guardian, de chierit, é inimigo). Inimigos e chefe usam pacotes da CraftPix (samurais, demônio e bruxa). O cenário padrão é o ferro-velho (CraftPix), e há mais 4 versões elementais com arte original (Terra, Deserto, Natureza e Vulcão), escolhidas na seleção. Os itens ainda são formas simples coloridas.
 
 **Estilo 2.5D.** O cenário é 3D, visto por uma câmera em perspectiva que acompanha o scroll, e os heróis são os sprites 2D da pixel art, desenhados de frente para a câmera (billboards). A imagem 3D é renderizada em 384x216 e ampliada, então o cenário também fica pixelado. Toda a lógica (movimento, golpes, profundidade) continua em 2D; o 3D só espelha o que acontece nela.
 
@@ -341,7 +341,7 @@ efeito, edite `EFFECTS` em `tools/pack_vfx.py` e rode
 
 ## Arte dos heróis
 
-As tiras em `assets/characters` saem dos PNGs originais dos pacotes. Para atualizar (por exemplo, com a versão paga de um pacote), extraia cada zip numa subpasta e rode:
+A arte dos 7 heróis sai de `python3 tools/gerar_herois.py [id ...]` (arte original, mesmos quadros e tempos de golpe do characters.json; foto no jogo: `godot --path . -s res://tests/vitrine_herois.gd -- /tmp/fotos fire_knight`). As tiras do Guardião de Gelo e dos inimigos em `assets/characters` saem dos PNGs originais dos pacotes. Para atualizar (por exemplo, com a versão paga de um pacote), extraia cada zip numa subpasta e rode:
 
 ```
 python tools/pack_sprites.py <pasta com os zips extraídos>
@@ -349,7 +349,7 @@ python tools/pack_sprites.py <pasta com os zips extraídos>
 
 Precisa de Python 3 com Pillow. O script recorta a área usada, acha o ponto dos pés e o quadro de maior alcance de cada golpe.
 
-**Créditos:** heróis dos pacotes Elementals e o inimigo Guardião de Gelo (Boss: Frost Guardian), de [chierit](https://chierit.itch.io), licença CC-BY 4.0. O crédito aparece na tela de título e em `assets/characters/CREDITS.md`; o autor pede para não revender os pacotes.
+**Créditos:** heróis com arte original do projeto (CC0); o inimigo Guardião de Gelo (Boss: Frost Guardian), de [chierit](https://chierit.itch.io), licença CC-BY 4.0. O crédito aparece na tela de título e em `assets/characters/CREDITS.md`; o autor pede para não revender os pacotes.
 
 ## Testes
 

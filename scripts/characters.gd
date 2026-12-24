@@ -1,5 +1,5 @@
 class_name Characters
-## Elenco jogável: os 7 heróis dos pacotes Elementals (arte de chierit, CC-BY 4.0).
+## Elenco jogável: os 7 heróis (arte original, CC0, gerada por tools/gerar_herois.py).
 ## O Guardião de Gelo (pacote Boss: Frost Guardian) é inimigo, não herói: ver
 ## data/enemies/guardiao_gelo.tres.
 ## Os números de jogo ficam aqui; a arte e as medidas dos quadros vêm de

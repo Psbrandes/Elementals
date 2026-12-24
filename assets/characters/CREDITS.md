@@ -1,6 +1,12 @@
 # Créditos da arte dos heróis
 
-Os 8 personagens jogáveis vêm dos pacotes gratuitos **Elementals**, de **chierit**:
+Os 7 heróis jogáveis (Brasa, Vento, Folha, Terra, Metal, Cristal e Água) são **arte original do
+projeto**, CC0 (domínio público), desenhada só por código em `tools/gerar_herois.py` (esqueleto,
+roupas, golpes e efeitos em `tools/herois_*.py`). Os nomes das pastas (`fire_knight` etc.) ficaram
+os mesmos para não mudar o resto do jogo.
+
+O Guardião de Gelo (inimigo) ainda usa o pacote gratuito de **chierit**, e a lista abaixo fica como
+referência dos pacotes Elementals usados antes:
 
 - Fire Knight: https://chierit.itch.io/elementals-fire-knight
 - Wind Hashashin: https://chierit.itch.io/elementals-wind-hashashin
@@ -15,12 +21,13 @@ Licença: Creative Commons Attribution 4.0 (CC-BY 4.0). Pode usar e editar, incl
 comercialmente, desde que "chierit" apareça nos créditos do jogo. O autor pede para
 não revender os pacotes.
 
-Os inimigos da fase 2 reaproveitam essa arte com outra paleta (só tingidos no jogo, os
+Os inimigos da fase 2 reaproveitam a arte dos heróis com outra paleta (só tingidos no jogo, os
 arquivos não mudam): Sombra (Wind Hashashin), Curandeira (Water Priestess) e o chefe
 Corrosão (Metal Bladekeeper).
 
-As tiras desta pasta foram geradas a partir dos PNGs originais por
-`tools/pack_sprites.py` (só recorte e junção dos quadros, sem mudar a arte).
+As tiras do Guardião de Gelo e dos inimigos foram geradas a partir dos PNGs originais por
+`tools/pack_sprites.py` (só recorte e junção dos quadros, sem mudar a arte). As dos 7 heróis saem de
+`tools/gerar_herois.py`; não rode `pack_sprites.py` com os pacotes dos heróis, ou a arte antiga volta.
 
 # Inimigos e cenário (CraftPix)
 
