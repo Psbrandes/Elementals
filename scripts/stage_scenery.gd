@@ -1,16 +1,22 @@
 class_name StageScenery
-## Cenário 3D da fase, montado em código a partir das seções da fase. A fase pode
-## ser jogada no ferro-velho original (pacote "Dump Vector Tileset" da CraftPix, o padrão)
-## ou em 4 cenários elementais (Terra, Deserto, Natureza e Vulcão) com arte gerada por
-## tools/gerar_cenarios.py. Cada um fica em assets/scenery/biomas/<id>/.
-## Para trocar a arte de um cenário: bg_1..4.png, chao.png, barril.png, caixa.png e props/.
-## No ferro-velho (padrão), cada fase ainda pode trocar a arte, o céu e as luzes pela chave
-## "scenery" de scripts/fases.gd (a fase 2 usa o ferro-velho à noite). Nos biomas elementais
-## vale o bioma escolhido em todas as fases.
+## Cenário 3D da fase, montado em código a partir das seções da fase. O padrão é o
+## reino medieval (arte de tools/gerar_reino.py): a fase 1 na Vila de Pedravale e a fase 2
+## no campo de batalha à noite (Cemitério de Ferro). Também dá para jogar em 4 cenários
+## elementais (Terra, Deserto, Natureza e Vulcão, de tools/gerar_cenarios.py) e no
+## ferro-velho antigo (pacote "Dump Vector Tileset" da CraftPix).
+## Cada um fica em assets/scenery/biomas/<id>/.
+## Para trocar a arte de um cenário: bg_1..4.png, chao.png, barril.png, caixa.png e props/
+## (e, se o bioma usar, chao_fundo.png e borda.png).
+## No cenário padrão, cada fase troca a arte, o céu e as luzes pela chave "scenery" de
+## scripts/fases.gd. Nos outros vale o bioma escolhido em todas as fases.
 ##
 ## - Fundo: 4 camadas (céu + 3) em painéis cada vez mais longe da câmera, então
 ##   a perspectiva já dá o parallax (o céu quase parado, as silhuetas perto andando).
-## - Chão com a textura do bioma, do fundo até a frente da câmera.
+## - Chão com a textura do bioma, do fundo até a frente da câmera. Com "floor_back" o
+##   chão atrás da área de luta é outro (grama atrás da rua), com o meio-fio "curb" na emenda.
+##   Com "floor_px" cada pixel da textura vale 1 unidade (fica do tamanho dos heróis).
+## - Marcos ("landmarks"): objetos grandes em pontos fixos da fase (o templo atrás da
+##   arena do chefe, a cripta...), em vez de sorteados.
 ## - Objetos em pé no chão, virados para a câmera: uma fileira atrás da área de
 ##   luta, uma mais funda com os objetos grandes e uns detalhes pequenos perto da câmera.
 ##
@@ -33,11 +39,31 @@ const BACKGROUND := [
 ]
 
 ## Ordem em que a tela de seleção oferece os cenários.
-const ORDER := ["ferro_velho", "terra", "deserto", "natureza", "vulcao"]
+const ORDER := ["vila", "terra", "deserto", "natureza", "vulcao", "ferro_velho"]
 ## Cada bioma: nome, cor do céu (alto da camada 1, para o fundo da câmera emendar),
 ## luzes, nomes das seções da fase e os objetos de cada fileira
 ## ([arquivo, escala mínima, escala máxima]; a frente só tem o arquivo).
 const BIOMES := {
+	"vila": {
+		"name": "Reino de Pedravale", "element": "Reino", "color": Color("f0c070"),
+		"sky": Color("2e3e6a"), "ambient": Color("b0a0a0"), "sun": Color("ffd8a8"), "floor": Color(1.0, 1.0, 1.0),
+		"barrel_tint": Color(1.0, 1.0, 1.0), "floor_px": true,
+		"floor_back": "chao_fundo.png", "curb": "borda.png", "deep_gap": [60.0, 110.0],
+		"sections": ["Portão da vila", "Mercado", "Praça do templo"],
+		"back": [["barril", 0.9, 1.0], ["barris", 0.9, 1.0], ["caixas", 0.9, 1.0], ["caixa", 0.9, 1.0],
+			["sacos", 0.9, 1.0], ["feno", 0.9, 1.0], ["cerca", 0.9, 1.0], ["carroca", 0.9, 1.0],
+			["lampiao", 1.0, 1.0], ["estandarte_fogo", 1.0, 1.0], ["estandarte_agua", 1.0, 1.0],
+			["estandarte_folha", 1.0, 1.0], ["estandarte_cristal", 1.0, 1.0], ["barraca_frutas", 0.95, 1.0],
+			["barraca_potes", 0.95, 1.0], ["floreira", 0.9, 1.0], ["banco", 0.9, 1.0], ["placa", 0.9, 1.0],
+			["aboboras", 0.9, 1.0], ["moita", 0.9, 1.0], ["moita_flor", 0.9, 1.0]],
+		"deep": [["casa1", 1.0, 1.0], ["casa2", 1.0, 1.0], ["casa3", 1.0, 1.0], ["casa4", 1.0, 1.0],
+			["carvalho1", 0.95, 1.05], ["carvalho2", 0.95, 1.05], ["casa1", 1.0, 1.0], ["casa3", 1.0, 1.0]],
+		"front": ["grama1", "grama2", "pedrinhas", "flores"],
+		# [objeto, x na fase, z (0 = fileira funda), escala]
+		"landmarks": [["torre", 40.0, -40.0, 1.0], ["poco", 700.0, 0.0, 1.0], ["estatua_fogo", 1180.0, 0.0, 1.0],
+			["torre", 2240.0, -40.0, 1.0], ["estatua_agua", 2520.0, 0.0, 1.0], ["templo", 2930.0, -30.0, 1.0],
+			["estatua_vento", 3300.0, 0.0, 1.0]],
+	},
 	"ferro_velho": {
 		"name": "Ferro-velho", "element": "Metal", "color": Color("b0b4c8"),
 		"sky": Color("b2afba"), "ambient": Color("8a8fb8"), "sun": Color("ffe2c0"), "floor": Color(0.85, 0.85, 0.9),
@@ -105,15 +131,15 @@ const BIOMES := {
 }
 
 ## Cenário da próxima fase (escolhido na tela de seleção; no online vem do host).
-static var biome := "ferro_velho"
+static var biome := "vila"
 
 
 static func data(id := "") -> Dictionary:
 	return BIOMES.get(id if id != "" else biome, BIOMES[ORDER[0]])
 
 
-## Nome da seção da fase no cenário atual (o HUD mostra ao entrar nela). No ferro-velho
-## vale o nome que a fase dá à seção; nos biomas, o nome do bioma.
+## Nome da seção da fase no cenário atual (o HUD mostra ao entrar nela). No cenário
+## padrão vale o nome que a fase dá à seção; nos outros biomas, o nome do bioma.
 static func section_title(index: int) -> String:
 	if _phase_art():
 		var sections: Array = Fases.sections()
@@ -122,12 +148,12 @@ static func section_title(index: int) -> String:
 	return titles[clampi(index, 0, titles.size() - 1)]
 
 
-## A fase manda na arte só no cenário padrão (ferro-velho).
+## A fase manda na arte só no cenário padrão (o reino).
 static func _phase_art() -> bool:
 	return biome == ORDER[0]
 
 
-## Todos os valores do cenário da fase em jogo: os do bioma e, no ferro-velho, o que a
+## Todos os valores do cenário da fase em jogo: os do bioma e, no cenário padrão, o que a
 ## fase trocou ("scenery" em scripts/fases.gd).
 static func config() -> Dictionary:
 	var b := data()
@@ -136,6 +162,8 @@ static func config() -> Dictionary:
 		"floor_shaded": b.get("floor_shaded", false), "sky": b["sky"], "ambient": b["ambient"],
 		"ambient_energy": 0.8, "sun": b["sun"], "sun_energy": 0.9, "seed": 2026,
 		"back_row": b["back"], "deep_row": b["deep"], "front_row": b["front"], "deep_gap": b.get("deep_gap", [70.0, 140.0]),
+		"floor_px": b.get("floor_px", false), "floor_back": b.get("floor_back", ""), "curb": b.get("curb", ""),
+		"landmarks": b.get("landmarks", []),
 	}
 	if _phase_art():
 		cfg.merge(Fases.scenery(), true)
@@ -171,7 +199,9 @@ static func build(view: Node3D) -> void:
 	rng.seed = _cfg["seed"]
 	_row(root, rng, _cfg["back_row"], left, right, 34.0, 70.0, FLOOR_BACK - 26.0, FLOOR_BACK - 70.0)
 	var deep_gap: Array = _cfg["deep_gap"]
-	_row(root, rng, _cfg["deep_row"], left, right, deep_gap[0], deep_gap[1], FLOOR_BACK - 120.0, FLOOR_BACK - 210.0)
+	_row(root, rng, _cfg["deep_row"], left, right, deep_gap[0], deep_gap[1], FLOOR_BACK - 120.0, FLOOR_BACK - 210.0,
+		_cfg["landmarks"])
+	_landmarks(root)
 	_front(root, rng, left, right)
 
 
@@ -179,21 +209,42 @@ static func build(view: Node3D) -> void:
 
 ## Terra do fundo até a frente da câmera, num plano só.
 static func _floor(root: Node3D, left: float, right: float) -> void:
-	var width := right - left
 	var near := FLOOR_FRONT + 300.0
-	var depth := near - FLOOR_DEEP
+	if _cfg["floor_back"] == "":
+		_floor_strip(root, _cfg["floor"], left, right, FLOOR_DEEP, near, 0.0)
+		return
+	# Rua na área de luta; atrás dela o outro chão, com o meio-fio na emenda.
+	var seam := FLOOR_BACK - 14.0
+	_floor_strip(root, _cfg["floor"], left, right, seam, near, 0.0)
+	_floor_strip(root, _cfg["floor_back"], left, right, FLOOR_DEEP, seam, 0.0)
+	if _cfg["curb"] != "":
+		var curb := _texture(_cfg["curb"])
+		_floor_strip(root, _cfg["curb"], left, right, seam - curb.get_height() / 2.0, seam + curb.get_height() / 2.0, 0.2,
+			true)
+
+
+## Uma faixa de chão de z_far a z_near, com a textura repetida.
+static func _floor_strip(root: Node3D, file: String, left: float, right: float, z_far: float, z_near: float,
+		lift: float, one_row := false) -> void:
+	var width := right - left
+	var depth := z_near - z_far
+	var texture := _texture(file)
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(width, depth)
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = plane
-	mesh.position = Vector3(left + width / 2.0, 0.0, FLOOR_DEEP + depth / 2.0)
+	mesh.position = Vector3(left + width / 2.0, lift, z_far + depth / 2.0)
 	var material := StandardMaterial3D.new()
-	material.albedo_texture = _texture(_cfg["floor"])
+	material.albedo_texture = texture
 	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	material.albedo_color = _cfg["floor_tint"]
 	if not _cfg["floor_shaded"]:
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.uv1_scale = Vector3(width / (FLOOR_TILE * 4.0), depth / (FLOOR_TILE * 4.0), 1.0)
+	if _cfg["floor_px"]:
+		var rows := 1.0 if one_row else depth / texture.get_height()
+		material.uv1_scale = Vector3(width / texture.get_width(), rows, 1.0)
+	else:
+		material.uv1_scale = Vector3(width / (FLOOR_TILE * 4.0), depth / (FLOOR_TILE * 4.0), 1.0)
 	mesh.material_override = material
 	root.add_child(mesh)
 
@@ -224,15 +275,35 @@ static func _background(root: Node3D, left: float, right: float) -> void:
 		root.add_child(mesh)
 
 
-## Fileira de objetos em pé, com espaçamento e profundidade sorteados.
+## Fileira de objetos em pé, com espaçamento e profundidade sorteados. O espaço dos
+## marcos fica livre. Na fileira funda os prédios não são espelhados (porta e placa
+## ficam do lado certo) e o mesmo objeto não sai duas vezes seguidas.
 static func _row(root: Node3D, rng: RandomNumberGenerator, pieces: Array, left: float, right: float,
-		gap_min: float, gap_max: float, z_near: float, z_far: float) -> void:
+		gap_min: float, gap_max: float, z_near: float, z_far: float, keep_clear := []) -> void:
 	var x := left + rng.randf_range(0.0, gap_max)
+	var last := ""
 	while x < right:
 		var piece: Array = pieces[rng.randi() % pieces.size()]
-		_prop(root, piece[0], Vector3(x, 0.0, rng.randf_range(z_far, z_near)), rng.randf_range(piece[1], piece[2]),
-			rng.randf() < 0.5)
-		x += rng.randf_range(gap_min, gap_max)
+		if piece[0] == last and pieces.size() > 1:
+			piece = pieces[(pieces.find(piece) + 1) % pieces.size()]
+		var width: float = _texture("props/%s.png" % piece[0]).get_width()
+		var blocked := false
+		for mark: Array in keep_clear:
+			var half: float = _texture("props/%s.png" % mark[0]).get_width() * float(mark[3]) / 2.0 + width / 2.0
+			if absf(x - float(mark[1])) < half:
+				blocked = true
+		if not blocked:
+			var flip := rng.randf() < 0.5 and keep_clear.is_empty()
+			_prop(root, piece[0], Vector3(x, 0.0, rng.randf_range(z_far, z_near)), rng.randf_range(piece[1], piece[2]),
+				flip)
+			last = piece[0]
+		x += rng.randf_range(gap_min, gap_max) + (width * 0.6 if not keep_clear.is_empty() else 0.0)
+
+
+## Objetos grandes em pontos fixos da fase, na altura da fileira funda.
+static func _landmarks(root: Node3D) -> void:
+	for mark: Array in _cfg["landmarks"]:
+		_prop(root, mark[0], Vector3(float(mark[1]), 0.0, FLOOR_BACK - 165.0 + float(mark[2])), float(mark[3]), false)
 
 
 ## Detalhes pequenos perto da câmera, espaçados para não esconder a luta.
