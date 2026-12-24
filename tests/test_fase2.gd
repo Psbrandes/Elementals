@@ -96,16 +96,16 @@ func test_every_wave_enemy_exists() -> void:
 
 
 func test_scenery_is_swappable() -> void:
-	StageScenery.biome = "vila"
+	StageScenery.biome = "ruinas"
 	Fases.current = 1
-	_check(StageScenery.setting("dir").ends_with("vila/"), "fase 1: a vila")
+	_check(StageScenery.setting("dir").ends_with("ruinas/"), "fase 1: as ruínas do templo")
 	Fases.current = 2
-	_check(StageScenery.setting("dir").ends_with("campo_ferro/"), "fase 2: o campo de batalha à noite")
-	_check(StageScenery.setting("floor_px") == StageScenery.data("vila")["floor_px"], "o que a fase não troca vem do padrão")
+	_check(StageScenery.setting("dir").ends_with("catacumbas/"), "fase 2: as catacumbas")
+	_check(StageScenery.setting("floor_px") == StageScenery.data("ruinas")["floor_px"], "o que a fase não troca vem do padrão")
 	var dir: String = StageScenery.setting("dir")
 	for i in 4:
 		_check(ResourceLoader.exists(dir + StageScenery.setting("bg") % (i + 1)), "camada %d do fundo existe" % (i + 1))
-	for key in ["floor", "floor_back"]:
+	for key in ["floor", "floor_back", "curb"]:
 		_check(ResourceLoader.exists(dir + StageScenery.setting(key)), "%s existe" % key)
 	for key in ["back_row", "deep_row", "landmarks"]:
 		for piece: Array in StageScenery.setting(key):
@@ -113,18 +113,19 @@ func test_scenery_is_swappable() -> void:
 	for name: String in StageScenery.setting("front_row"):
 		_check(ResourceLoader.exists(dir + "props/%s.png" % name), "fase 2: objeto %s existe" % name)
 	_check(ResourceLoader.exists(dir + "barril.png") and ResourceLoader.exists(dir + "caixa.png"), "fase 2: quebráveis existem")
-	_check(StageScenery.section_title(0) == "Campo das espadas", "padrão: seção com o nome da fase")
+	_check(StageScenery.section_title(0) == "Entrada das catacumbas", "padrão: seção com o nome da fase")
 	# Num bioma elemental, a arte e os nomes de seção vêm do bioma em qualquer fase.
 	StageScenery.biome = "vulcao"
 	_check(StageScenery.setting("bg") == "bg_%d.png" and StageScenery.setting("dir").ends_with("vulcao/"), "fase 2 no vulcão: arte do bioma")
 	_check(StageScenery.section_title(0) == "Encosta de cinzas", "fase 2 no vulcão: seção com o nome do bioma")
-	StageScenery.biome = "vila"
+	StageScenery.biome = "ruinas"
 	Fases.current = 1
-	for key in ["back", "deep", "landmarks"]:
-		for piece: Array in StageScenery.data("vila")[key]:
-			_check(ResourceLoader.exists(StageScenery.DIR + "vila/props/%s.png" % piece[0]), "vila: objeto %s existe" % piece[0])
-	for name: String in StageScenery.data("vila")["front"]:
-		_check(ResourceLoader.exists(StageScenery.DIR + "vila/props/%s.png" % name), "vila: objeto %s existe" % name)
+	for id in ["ruinas", "vila"]:
+		for key in ["back", "deep", "landmarks"]:
+			for piece: Array in StageScenery.data(id)[key]:
+				_check(ResourceLoader.exists(StageScenery.DIR + "%s/props/%s.png" % [id, piece[0]]), "%s: objeto %s existe" % [id, piece[0]])
+		for name: String in StageScenery.data(id)["front"]:
+			_check(ResourceLoader.exists(StageScenery.DIR + "%s/props/%s.png" % [id, name]), "%s: objeto %s existe" % [id, name])
 
 
 func test_fase_two_loads_its_sections() -> void:
@@ -136,7 +137,7 @@ func test_fase_two_loads_its_sections() -> void:
 	for node in scenery.get_children():
 		if node is MeshInstance3D and node.material_override is StandardMaterial3D:
 			var tex: Texture2D = node.material_override.albedo_texture
-			if tex and tex.resource_path.ends_with("campo_ferro/bg_1.png"):
+			if tex and tex.resource_path.ends_with("catacumbas/bg_1.png"):
 				bg_ok = true
 	_check(bg_ok, "o cenário 3D usa as camadas da fase 2")
 	# Anda até a primeira trava e confere que a primeira onda é a da fase 2.

@@ -1,16 +1,15 @@
-"""Gera a arte do cenário padrão do Elementals: o reino medieval invadido pela Ferrugem.
+"""Gera a arte do cenário Reino de Pedravale (vila medieval), opção na seleção de cenário.
 
-Dois cenários, com arte original feita em código (sem pacote de terceiros), no mesmo
-estilo dos heróis (pixel art de fantasia, sombreado de cima à esquerda, contorno escuro
-quente e cores um pouco apagadas):
+Arte original feita em código (sem pacote de terceiros), no mesmo estilo dos heróis
+(pixel art de fantasia, sombreado de cima à esquerda, contorno escuro quente e cores
+um pouco apagadas). Também guarda as peças e paletas que tools/gerar_templo.py usa.
 
-    python3 tools/gerar_reino.py              # gera os dois
-    python3 tools/gerar_reino.py vila         # só a fase 1
+    python3 tools/gerar_reino.py
 
-    vila/          Fase 1, Vila de Pedravale: fim de tarde, rua de pedra, casas de enxaimel,
+    vila/          Vila de Pedravale: fim de tarde, rua de pedra, casas de enxaimel,
                    mercado, poço, estátua e o templo dos elementos ao fundo.
-    campo_ferro/   Fase 2, Cemitério de Ferro: campo de batalha antigo à noite, espadas
-                   fincadas, armaduras enferrujadas, túmulos, árvores mortas e fogueiras.
+    (campo_ferro() desenha um campo de batalha à noite; não está em uso, mas as peças dele,
+    como espadas, escudos e a armadura gigante, servem às catacumbas de tools/gerar_templo.py.)
 
 Cada pasta tem: bg_1..4.png (céu + 3 camadas), chao.png (rua, emenda nos 4 lados),
 chao_fundo.png (o chão atrás da rua), borda.png (meio-fio entre os dois), props/*.png,
@@ -1495,7 +1494,7 @@ def campo_ferro(out, rng):
     save_props(out, props)
 
 
-SCENES = {"vila": vila, "campo_ferro": campo_ferro}
+SCENES = {"vila": vila}
 
 
 def main():

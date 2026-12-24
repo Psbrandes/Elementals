@@ -1,11 +1,11 @@
 extends SceneTree
-## Fotos dos cenários (o reino, os 4 elementais e o ferro-velho; "fase2" é o reino na fase 2): para cada bioma, abre a fase com um herói e
+## Fotos dos cenários (o templo, a vila, os 4 elementais e o ferro-velho; "fase2" é o templo na fase 2): para cada bioma, abre a fase com um herói e
 ## alguns inimigos e tira foto em 3 pontos (começo, meio e arena do chefe).
 ##   godot --path . --script res://tests/vitrine_cenarios.gd -- /tmp/fotos [bioma...]
 
 const MAIN := preload("res://scenes/main.tscn")
 const SPOTS := [150.0, 1500.0, 2700.0]
-const HEROES := {"vila": "fire_knight", "fase2": "water_priestess", "ferro_velho": "metal_bladekeeper", "terra": "ground_monk", "deserto": "wind_hashashin", "natureza": "leaf_ranger", "vulcao": "fire_knight"}
+const HEROES := {"ruinas": "leaf_ranger", "vila": "fire_knight", "fase2": "water_priestess", "ferro_velho": "metal_bladekeeper", "terra": "ground_monk", "deserto": "wind_hashashin", "natureza": "leaf_ranger", "vulcao": "fire_knight"}
 
 
 func _initialize() -> void:
@@ -18,7 +18,7 @@ func _run() -> void:
 	var biomes: Array = args.slice(1) if args.size() > 1 else StageScenery.ORDER
 	DirAccess.make_dir_recursive_absolute(out)
 	for id: String in biomes:
-		StageScenery.biome = "vila" if id == "fase2" else id
+		StageScenery.biome = "ruinas" if id == "fase2" else id
 		Fases.current = 2 if id == "fase2" else 1
 		Characters.selected = HEROES[id]
 		var main := MAIN.instantiate()

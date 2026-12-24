@@ -2,14 +2,14 @@ class_name Fases
 ## As fases do jogo. Cada fase é uma linha de dados: nome, músicas, seções (ondas,
 ## travas, emboscadas e objetos, no mesmo formato de Stage.SECTIONS) e o cenário.
 ##
-## A fase 1 (Vila de Pedravale) continua em Stage.SECTIONS. A fase 2 (Cemitério de
+## A fase 1 (Templo dos Elementos) continua em Stage.SECTIONS. A fase 2 (Cemitério de
 ## Ferro) fica aqui.
 ##
 ## TROCAR O CENÁRIO DE UMA FASE: a chave "scenery" diz de onde vem a arte do 3D
-## quando o cenário escolhido na seleção é o padrão (o reino). Nos outros biomas
+## quando o cenário escolhido na seleção é o padrão (o templo). Nos outros biomas
 ## (Shift/I na seleção) vale a arte do bioma em todas as fases.
-## A fase 1 usa a vila (o próprio bioma "vila") e a fase 2 o campo de batalha à noite
-## (assets/scenery/biomas/campo_ferro/, de tools/gerar_reino.py). Para usar outra arte:
+## A fase 1 usa as ruínas (o próprio bioma "ruinas") e a fase 2 as catacumbas
+## (assets/scenery/biomas/catacumbas/, de tools/gerar_templo.py). Para usar outra arte:
 ##   1. Copie as imagens para uma pasta, por exemplo assets/scenery/fase3/:
 ##      4 camadas de fundo (a 1ª é a mais longe), o chão (ladrilho que repete) e os
 ##      objetos soltos em props/.
@@ -17,9 +17,9 @@ class_name Fases
 ##      listas de objetos ("back_row", "deep_row", "front_row", "landmarks") abaixo.
 ##   3. Ajuste "sky" (cor do céu atrás de tudo), "ambient" e "sun" (luzes) para
 ##      combinar com a arte nova.
-## Qualquer chave que faltar usa a vila (StageScenery.config()).
+## Qualquer chave que faltar usa as ruínas (StageScenery.config()).
 
-## Fase que está sendo jogada (1 = Vila de Pedravale). A seleção e o "Próxima fase"
+## Fase que está sendo jogada (1 = Templo dos Elementos). A seleção e o "Próxima fase"
 ## da vitória mudam este número antes de abrir a cena da fase.
 static var current := 1
 ## Pontos e vidas que passam de uma fase para a outra (vazio = começo novo).
@@ -27,7 +27,7 @@ static var carry := {}
 
 const FASE_2_SECTIONS := [
 	{
-		"title": "Campo das espadas", "start": 0.0,
+		"title": "Entrada das catacumbas", "start": 0.0,
 		"locks": [
 			# A Sombra aparece sozinha logo depois do aquecimento.
 			{"x": 288.0, "waves": [["capanga", "brigao", "capanga"], ["sombra"]]},
@@ -44,7 +44,7 @@ const FASE_2_SECTIONS := [
 		],
 	},
 	{
-		"title": "Trincheiras", "start": 1152.0,
+		"title": "Galeria dos ossos", "start": 1152.0,
 		"locks": [
 			# A Curandeira entra atrás de um Brutamontes: a lição é derrubar ela primeiro.
 			{"x": 1344.0, "overlap": 1, "waves": [["brutamontes", "curandeira"], ["capanga", "brigao", "faca"]]},
@@ -81,35 +81,35 @@ const FASE_2_SECTIONS := [
 
 ## Uma entrada por fase. "music" e "boss_music" são nomes em assets/audio/music.
 const LIST := [
-	{"name": "Vila de Pedravale", "music": "fase", "boss_music": "chefe", "sections": "stage",
+	{"name": "Templo dos Elementos", "music": "fase", "boss_music": "chefe", "sections": "stage",
 		"scenery": {}},
 	{"name": "Cemitério de Ferro", "music": "fase", "boss_music": "chefe", "sections": FASE_2_SECTIONS,
-		# Campo de batalha antigo, à noite (arte de tools/gerar_reino.py).
+		# As catacumbas embaixo do templo (arte de tools/gerar_templo.py).
 		"scenery": {
-			"dir": "res://assets/scenery/biomas/campo_ferro/",
+			"dir": "res://assets/scenery/biomas/catacumbas/",
 			"bg": "bg_%d.png",
 			"floor": "chao.png",
 			"floor_back": "chao_fundo.png",
-			"curb": "",
-			"floor_tint": Color(0.95, 0.95, 1.0),
-			"sky": Color("0a0c1c"),
+			"curb": "borda.png",
+			"floor_tint": Color(1.0, 1.0, 1.0),
+			"sky": Color("0c0c12"),
 			"ambient": Color("6a6aa8"),
 			"ambient_energy": 0.7,
-			"sun": Color("b0b8ff"),
+			"sun": Color("ffb27a"),
 			"sun_energy": 0.6,
 			"seed": 4242,
-			"back_row": [["espada1", 1.0, 1.0], ["espada2", 1.0, 1.0], ["espada3", 1.0, 1.0], ["lancas", 1.0, 1.0],
-				["escudo_redondo", 1.0, 1.0], ["escudo_espada", 1.0, 1.0], ["armaduras", 1.0, 1.0],
-				["tumulo1", 1.0, 1.1], ["tumulo2", 1.0, 1.1], ["tumulo3", 1.0, 1.1], ["estacas", 1.0, 1.0],
-				["roda", 1.0, 1.0], ["bandeira_rasgada", 1.0, 1.0], ["braseiro", 1.0, 1.0], ["barris", 0.9, 1.0],
-				["elmo", 1.0, 1.0]],
-			"deep_row": [["arvore_morta1", 0.9, 1.1], ["arvore_morta2", 0.9, 1.1], ["catapulta", 1.0, 1.0],
-				["torre_vigia", 1.0, 1.0], ["arco_ruina", 1.0, 1.0], ["tumulo1", 1.6, 1.8], ["arvore_morta1", 0.9, 1.1]],
-			"front_row": ["capim", "ossos", "pedrinhas", "elmo_peq", "cranio"],
-			"deep_gap": [50.0, 100.0],
-			"landmarks": [["armadura_gigante", 1150.0, 0.0, 1.0], ["cripta", 2930.0, -20.0, 1.2],
-				["armadura_gigante", 2240.0, 0.0, 1.0]],
-				}},
+			"back_row": [["sarcofago", 1.0, 1.0], ["sarcofago2", 1.0, 1.0], ["velas", 1.0, 1.0], ["velas2", 1.0, 1.0],
+				["cranios", 1.0, 1.0], ["tocha", 1.0, 1.0], ["urna", 1.0, 1.0], ["coluna1", 1.0, 1.0], ["coluna2", 1.0, 1.0],
+				["entulho", 1.0, 1.0], ["armaduras", 1.0, 1.0], ["elmo", 1.0, 1.0], ["espada1", 1.0, 1.0],
+				["espada2", 1.0, 1.0], ["escudo", 1.0, 1.0], ["escudo_redondo", 1.0, 1.0], ["cristais_cristal", 1.0, 1.0],
+				["cristais_gelo", 1.0, 1.0], ["cristais_fogo", 1.0, 1.0]],
+			"deep_row": [["arco", 1.0, 1.0], ["pilar", 1.0, 1.0], ["ossuario", 1.0, 1.0], ["pilar", 1.0, 1.0]],
+			"front_row": ["ossos", "pedrinhas", "elmo_peq", "cranio"],
+			"deep_gap": [30.0, 70.0],
+			"landmarks": [["estatua_metal", 560.0, 0.0, 1.0], ["armadura_gigante", 1150.0, 0.0, 1.0],
+				["estatua_terra", 1700.0, 0.0, 1.0], ["armadura_gigante", 2240.0, 0.0, 1.0],
+				["estatua_metal", 2700.0, 0.0, 1.0], ["porta_selada", 2930.0, -20.0, 1.0], ["estatua_terra", 3160.0, 0.0, 1.0]],
+		}},
 ]
 
 

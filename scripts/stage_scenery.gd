@@ -1,9 +1,9 @@
 class_name StageScenery
 ## Cenário 3D da fase, montado em código a partir das seções da fase. O padrão é o
-## reino medieval (arte de tools/gerar_reino.py): a fase 1 na Vila de Pedravale e a fase 2
-## no campo de batalha à noite (Cemitério de Ferro). Também dá para jogar em 4 cenários
-## elementais (Terra, Deserto, Natureza e Vulcão, de tools/gerar_cenarios.py) e no
-## ferro-velho antigo (pacote "Dump Vector Tileset" da CraftPix).
+## Templo dos Elementos em ruínas (arte de tools/gerar_templo.py): a fase 1 nas ruínas a
+## céu aberto e a fase 2 nas catacumbas embaixo dele (Cemitério de Ferro). Também dá para
+## jogar na vila medieval (tools/gerar_reino.py), em 4 cenários elementais (Terra, Deserto,
+## Natureza e Vulcão, de tools/gerar_cenarios.py) e no ferro-velho antigo (CraftPix).
 ## Cada um fica em assets/scenery/biomas/<id>/.
 ## Para trocar a arte de um cenário: bg_1..4.png, chao.png, barril.png, caixa.png e props/
 ## (e, se o bioma usar, chao_fundo.png e borda.png).
@@ -15,8 +15,8 @@ class_name StageScenery
 ## - Chão com a textura do bioma, do fundo até a frente da câmera. Com "floor_back" o
 ##   chão atrás da área de luta é outro (grama atrás da rua), com o meio-fio "curb" na emenda.
 ##   Com "floor_px" cada pixel da textura vale 1 unidade (fica do tamanho dos heróis).
-## - Marcos ("landmarks"): objetos grandes em pontos fixos da fase (o templo atrás da
-##   arena do chefe, a cripta...), em vez de sorteados.
+## - Marcos ("landmarks"): objetos grandes em pontos fixos da fase (o santuário atrás da
+##   arena do chefe, a porta selada...), em vez de sorteados.
 ## - Objetos em pé no chão, virados para a câmera: uma fileira atrás da área de
 ##   luta, uma mais funda com os objetos grandes e uns detalhes pequenos perto da câmera.
 ##
@@ -39,11 +39,33 @@ const BACKGROUND := [
 ]
 
 ## Ordem em que a tela de seleção oferece os cenários.
-const ORDER := ["vila", "terra", "deserto", "natureza", "vulcao", "ferro_velho"]
+const ORDER := ["ruinas", "vila", "terra", "deserto", "natureza", "vulcao", "ferro_velho"]
 ## Cada bioma: nome, cor do céu (alto da camada 1, para o fundo da câmera emendar),
 ## luzes, nomes das seções da fase e os objetos de cada fileira
 ## ([arquivo, escala mínima, escala máxima]; a frente só tem o arquivo).
 const BIOMES := {
+	"ruinas": {
+		"name": "Templo dos Elementos", "element": "Todos", "color": Color("e8d4a8"),
+		"sky": Color("3a5a8a"), "ambient": Color("b0a8a0"), "sun": Color("fff0d0"), "floor": Color(1.0, 1.0, 1.0),
+		"barrel_tint": Color(1.0, 1.0, 1.0), "floor_px": true,
+		"floor_back": "chao_fundo.png", "curb": "borda.png", "deep_gap": [40.0, 90.0],
+		"sections": ["Escadaria em ruínas", "Colunata", "Santuário dos elementos"],
+		"back": [["coluna1", 1.0, 1.0], ["coluna2", 1.0, 1.0], ["coluna3", 1.0, 1.0], ["tambor", 1.0, 1.0],
+			["entulho", 1.0, 1.0], ["entulho2", 1.0, 1.0], ["urna", 1.0, 1.0], ["urna2", 1.0, 1.0],
+			["estela", 1.0, 1.0], ["estela2", 1.0, 1.0], ["lanterna", 1.0, 1.0], ["cabeca_caida", 1.0, 1.0],
+			["braseiro", 1.0, 1.0], ["cristais_cristal", 1.0, 1.0], ["cristais_gelo", 1.0, 1.0],
+			["moita", 0.9, 1.0], ["moita_flor", 0.9, 1.0], ["altar_fogo", 1.0, 1.0], ["altar_agua", 1.0, 1.0],
+			["altar_folha", 1.0, 1.0], ["altar_vento", 1.0, 1.0], ["altar_terra", 1.0, 1.0], ["altar_metal", 1.0, 1.0],
+			["altar_cristal", 1.0, 1.0], ["altar_gelo", 1.0, 1.0]],
+		"deep": [["colunata", 1.0, 1.0], ["colunata2", 1.0, 1.0], ["carvalho1", 0.95, 1.05], ["carvalho2", 0.95, 1.05],
+			["coluna_inteira", 1.0, 1.0], ["obelisco_fogo", 1.0, 1.0], ["obelisco_agua", 1.0, 1.0], ["coluna1", 1.2, 1.3]],
+		"front": ["grama1", "grama2", "pedrinhas", "flores"],
+		# [objeto, x na fase, z (0 = fileira funda), escala]
+		"landmarks": [["estatua_fogo", 300.0, 0.0, 1.0], ["estatua_agua", 640.0, 0.0, 1.0], ["cristal_grande", 1000.0, 0.0, 1.0],
+			["estatua_folha", 1330.0, 0.0, 1.0], ["estatua_vento", 1700.0, 0.0, 1.0], ["estatua_terra", 2080.0, 0.0, 1.0],
+			["estatua_metal", 2450.0, 0.0, 1.0], ["estatua_cristal", 2700.0, 0.0, 1.0], ["santuario", 2930.0, -30.0, 1.0],
+			["estatua_gelo", 3170.0, 0.0, 1.0]],
+	},
 	"vila": {
 		"name": "Reino de Pedravale", "element": "Reino", "color": Color("f0c070"),
 		"sky": Color("2e3e6a"), "ambient": Color("b0a0a0"), "sun": Color("ffd8a8"), "floor": Color(1.0, 1.0, 1.0),
@@ -131,7 +153,7 @@ const BIOMES := {
 }
 
 ## Cenário da próxima fase (escolhido na tela de seleção; no online vem do host).
-static var biome := "vila"
+static var biome := "ruinas"
 
 
 static func data(id := "") -> Dictionary:
@@ -148,7 +170,7 @@ static func section_title(index: int) -> String:
 	return titles[clampi(index, 0, titles.size() - 1)]
 
 
-## A fase manda na arte só no cenário padrão (o reino).
+## A fase manda na arte só no cenário padrão (o templo).
 static func _phase_art() -> bool:
 	return biome == ORDER[0]
 
